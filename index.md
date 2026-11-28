@@ -30,30 +30,30 @@ This is a rough schedule, and it will be continually updated for the next few we
 | Mon, Jan 25 | Discussion | Exemplar Scientific Discovery Agents |
 | Wed, Jan 27 | Lecture | Reviewing Agent Output |
 | Mon, Feb 1 | Discussion | Reviewing Agent Output |
-| Wed, Feb 3 | Lecture | Memory Stores |
-| Mon, Feb 8 | Discussion | Memory Stores |
-| Wed, Feb 10 | Lecture | Collaborative Scientific Sensemaking - Concepts |
-| Mon, Feb 15 | Discussion | Collaborative Scientific Sensemaking - Concepts |
-| Wed, Feb 17 | Lecture | Collaborative Scientific Sensemaking - Tools |
-| Mon, Feb 22 | Discussion | Collaborative Scientific Sensemaking - Tools |
-| Wed, Feb 24 | Lecture | Argumentation |
-| Mon, Mar 1 | Discussion | Argumentation |
-| Wed, Mar 3 | Lecture | Literature |
+| Wed, Feb 3 | Lecture | Reviewing Agent Output |
+| Mon, Feb 8 | Discussion | Agentic science tools at Ai2 w/ guest Peter Clark |
+| Wed, Feb 10 | Lecture | Memory Stores |
+| Mon, Feb 15 | Discussion | Memory Stores |
+| Wed, Feb 17 | Lecture | Literature |
+| Mon, Feb 22 | Discussion | Literature |
+| Wed, Feb 24 | Lecture | Collaborative Scientific Sensemaking |
+| Mon, Mar 1 | Discussion | Collaborative Scientific Sensemaking |
+| Wed, Mar 3 | Lecture | Argumentation |
 | Mon, Mar 8 |  | No class — spring break |
 | Wed, Mar 10 |  | No class — spring break |
-| Mon, Mar 15 | Discussion | Literature |
-| Wed, Mar 17 | Lecture | Ex silico |
-| Mon, Mar 22 | Discussion | Project pitches |
-| Wed, Mar 24 | Lecture | Ex silico (continued) |
+| Mon, Mar 15 | Discussion | Argumentation |
+| Wed, Mar 17 | Lecture | Knowledge Commons |
+| Mon, Mar 22 | Discussion | Knowledge Commons |
+| Wed, Mar 24 | Lecture | Ex silico |
 | Mon, Mar 29 | Discussion | Ex silico |
-| Wed, Mar 31 | Lecture | Knowledge Commons |
-| Mon, Apr 5 | Discussion | Knowledge Commons |
-| Wed, Apr 7 | Lecture | Scientific Values |
-| Mon, Apr 12 | Discussion | Scientific Values |
+| Wed, Mar 31 | Lecture | Replication and Reliability |
+| Mon, Apr 5 | Discussion | Replication and Reliability |
+| Wed, Apr 7 | Lecture | Peer Review |
+| Mon, Apr 12 | Discussion | Peer Review |
 | Wed, Apr 14 | Lecture | Publication |
 | Mon, Apr 19 | Discussion | Publication |
-| Wed, Apr 21 | Lecture | Peer Review |
-| Mon, Apr 26 | Discussion | Peer Review |
+| Wed, Apr 21 | Lecture | TBD |
+| Mon, Apr 26 | Discussion | TBD |
 | Wed, Apr 28 |  | Final project presentations |
 | Mon, May 3 |  | Final project presentations |
 

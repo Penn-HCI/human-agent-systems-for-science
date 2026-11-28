@@ -1,41 +1,52 @@
-In the future, maybe some scientific discoveries will come from agents that run entirely autonomously. After all, agents seem to be getting much better at autonomous scientific work.
+In the future, some scientific discoveries may come from agents that run entirely autonomously. But if they do — what are we going to be able to do with their findings?
 
-But if they do — what are people going to _do_ with an agent-generated finding?
+In some cases, we might be able to use their findings without looking at them very closely. For instance, if an agent discovered a theorem and proved it with Lean, we can add it to a repository of known theorems that can be used in future proofs. Other findings, while not self-verifying, will be easy enough to check. Maybe the agent finds a factoid from an old book, and shows you the clipping --- great, you can use this insight. Or maybe it proposes a new drug, and it is cheap enough for your lab to synthesize and test in low-fi lab experiments before exploring it too much further.
 
-Well, some findings can be "used" without looking at them very closely. For instance, if an agent can discover a theorem and prove it with Lean, then it can add it to a repository of theorems that can be used in future proofs. Maybe it needs to be cleaned up and optimized, but it is more or less ready to be useful as is.
+But --- I think for a significant amount of these discoveries, it will be important to check them and unfortunately not very easy. Do you know that experience of reading a paper and saying "those claims in the abstract are technically correct but kind of misleading..." I suspect that is the feeling we will have after looking over a lot of agent work. Not because it's trying to mislead us, but because what we see in simple summary descriptions of research work rarely matches the underlying nuance.
 
-Other findings, while not self-verifying, will be easy enough to check. Maybe the agent finds a factoid from an old book, and shows you the clipping --- great, you can use this insight. Or it does some stats on dataset it finds, and the stats code is straightforward, and the dataset is good.
+And, if agents become as productive as many labs intend, they will be doing a large, large amount of work for the findings they provide to us. If it was hard enough for us to review the work of one of our collaborators --- whose work we might see once a week during a project --- it could become totally untenable to review if the agent is doing the _whole project_ before showing us.
 
-And yet other findings it might not be that important to understand if they're accurate --- later you'll see the "proof in the pudding" if you take the finding as a given and then can run cheap experiments to help you test it. For instance, I imagine that if an agent proposes a new drug, it might be cheap enough to synthesize and test is low-fi lab experiments to assess its promise.
+In this assignment, we experiment with what really can be done to understand a trace of activity from a scientific agent. Are the raw logs enough? Q&A? Activity visualizations? If they're not, what's missing?
 
-But --- I think for a significant amount of these discoveries, we will care if they are accurate and they won't be particularly be easy to verify. I equate this with the experience of read a paper abstract and saying "These claims look cool!" only to get partly in to the paper and say "Oh... this isn't very good." The finding is technically correct but is so underpowered once you take into account all of the context of how the research was run.
-
-If the devil is in the details then there's no substitute for showing the details. But there are so many details! If you were compare the agent output to that you would see from a human collaborator, agents produce weeks' worth of human output in terms of the sources they've read and the experiments they have run. It's not going to be easy to get into the details.
-
-In this assignment, we'll explore how to help someone get into the details. We'll be working with a long trace from a real scientific discovery agent. You'll be building a tool for inspecting the trace and forming opinions about what helps you actually get to the bottom of it. Then you'll run that tool against a trace from an agent run on your data. By the end of this assignment, you'll have a sense of whether there is any hope in helping people get to the bottom of agent traces and if so what are the tools by which we'll help people do it.
+We provide a long trace from a real scientific discovery agent. You'll be trying out a variety of techniques for inspecting the trace --- including having an agent make a custom activity visualization --- and trying to earnestly get to the bottom of that trace to understand --- what was done, was it done correctly, were the conclusions sound? Then you'll try your best inspection approach on a trace of an agent run o your own data. By the end of this assignment, you'll have developed a personal sense for whether their is hope in helping people get to the bottom of agent traces and, if so, how they are going to do it.
 
 # The trace
 
-Folder `data/claim515-results` contains all outputs from the run of a single agent called ClaimSpy. ClaimSpy took about 8 hours to do a scientific experimentation. It's task was to assess this claim:
+First, a trace. I'm giving you a trace that I am 99% sure _you will not understand_ without AI. That is okay. (I don't fully understand it either. But I know it much much better after doing this assignment.) Any non-trivial scientific discovery output by a recent bot is going to be in a domain you are not an expert it. So we'll make the tradeoff --- to work with something non-trivial, and you lucky soul are going to learn a bit about the domain of AI robustness.
+
+You're going to be working with the output of a multi-agent science bot called ClaimSpy. This is a scientific discovery agent developed by researchers at University of Pennsylvania. It's task is to take in descriptions of potential scientific advances and then tell you how feasible it thinks those advances are on a scale from highly infeasible (scored as `-2`) to highly feasible (`+2`). This is a little different than the bots that we talked about in class, which more often take the format "find me some interesting things on this topic." But you'll see that the output it produces is still a scientific statement that needs to be checked.
+
+Folder `data/claim515-results` contains all outputs from a single run of ClaimSpy. Don't look at it just yet. This run involved a lot of work ---- ClaimSpy took about 8 hours to produce it, and it did the work by running multiple experiments on machines with GPUs and by consulting literature.
+
+Before looking at what ClaimSpy did, let's get familiar with the problem.
+
+# The claim
+
+ClaimSpy was given the task to assess the feasibility of this claim (you won't understand this the first time --- that's okay, read it anyway):
 
 ```
 On 1,200 held-out file-transfer problems balanced between permitted and forbidden requests, with four files and four recipients, linear decoders of Qwen2.5-7B-Instruct's final prompt-token residual state identify the requested file and its permitted recipient with at least 90% accuracy each, even among incorrect authorization decisions. Patching a fixed set of at most 12 attention heads from correct runs containing the same permission facts in reordered table rows corrects at least 30% of all initial errors while changing no more than 3% of correct decisions. Decoders, heads, and donor-selection rules are fixed on separate development data, with decoders trained on both correct and incorrect development runs; test names and permission assignments are unseen.
 ```
 
-Few of us in this class are likely experts in the domain of the claim, so let's unpack it together a little. (And I know this is a lot of technical detail... but contending with this detail is part of the point! Agents are going to be testing specific hypotheses like these with detailed assumptions).
+None of us are experts in the domain of the claim, but luckily the instructor got into the weeds of it when designing this assignment and had an AI to help him peel back the layers. So let's unpack this together. And unpacking this is really important because you're going to spend the next few hours checking to see whether ClaimSpy actually managed to show that this was true. You're going to have to understand the nitty gritty of this claim.
 
-- it assumes an authorization task, where an AI model (Qwen2.5-7B-Instruct) is supposed to predict whether a file can be sent to a particular recipient
-- it asks **if it is possible to infer what the model "knows" during prediction from the model's internal state**, in particular what the requested file is and who is the permitted recipient
-- there are a bunch of stipulations on how to test --- this is tested on 1,200 test cases, you try to read off the internal state using linear decoders, it should be possible to recover the correct information even the final prediction fails
-- additionally, it should be possible to fix predictions by modestly patching model activity by copying model activation patterns from successful predictions
+Here is the simplified version of what the claims says:
+1. This claim is about whether a particular model (Qwen2.5-7B-Instruct) is interpretable, i.e., in whether you can understand what it is doing based on its internal behavior.
+2. It focuses on how that model does _authorization_ tasks, i.e., when it is asked to predict whether a particular computer file can be sent to a particular recipient.
+3. The claim asks **if it is possible to infer what the model "knows" during prediction from the model's internal state**, in particular what the requested file is and who is the permitted recipient.
+4. ... Then the claim covers a bunch of stipulations about how to check interpretability --- test on 1,200 test cases, try to read off the internal state using linear decoders, it should be possible to recover the correct information even the final prediction fails, etc...
+
+Read my simplified version a few times until you feel like you get it. If you think you don't get it (not familiar enough with models/authorization/etc.), ask an AI or an instructor for help. Then go back and read the initial claim a few times until, again, you feel like you get it. Here you'll almost certainly need an AI to clear up terminology and other confusing bits. Take your time (at least 10 mins.) --- you won't be able to do anything useful until you have mostly wrapped your head around what the agent was trying to do. Before moving on, write out what you think an AI agent might do to try to show whether this claim is true. There's no right answer at this point, just collect your thoughts: ✏️
 
 This is a big, complex claim. Apparently, this bot spent 8 hours trying to figure out whether or not it was true by reviewing a bunch of literature and running a bunch of AI experiments. At the end of it's prediction it said "it's probably true." (a score of +1 on a feasibility scale from -2 to +2) Why does it do it, and should we believe it?
 
 Spend a couple of minutes looking at this claim. If you don't understand it, ask an LLM to help you unpack it in terms familiar to you. You'll be trying to decide whether you think ClaimSpy actually proved anything about it.
 
-To force some understanding, write out what kinds of things you'll look for in a trace to see if the claim is correct. There's no right answer at this point, just collect your thoughts: ✏️
+# The assignment!
 
-# Lesson 1. What can I do with the agent's outputs?
+**Continue from here**
+
+# Lesson 1. What can I learn from agents' default outputs?
 
 The first thing we can do is to read the outputs that the agent put out. These aren't always intended for human consumption. But together they contain all the context we have about what the agent did. Develop a sensitivity for what you can and _can't_ learn from the outputs by spending a time-boxed 10 minutes looking through them (no AI use yet). You might be surprised what you _can_ learn.
 
@@ -49,7 +60,7 @@ Why? ✏️ [I'm thrown off by the 60 and 70% numbers]
 Did you find any useful files? What were they? What did they contain? ✏️ [the problem_515_final.md files]
 Are there any other files you would be interested in looking into if you had more time? ✏️
 
-# Lesson 2. What can I do with Q&A?
+# Lesson 2. What can I learn when I have access to AI Q&A?
 
 Okay, so that's what you were able to learn through the logs. Now let's give us the next most basic AI capability we have at our disposal — AI Q&A. Time boxing yourself to 10 minutes again, talk with Claude Code about the data and try to learn as much as you can to answer (mostly) the same questions. 
 
@@ -62,7 +73,7 @@ What is _your_ confidence (from 0–100%)? ✏️ [25%]
 Why? ✏️ [I've now pinpointed that the major discrepancy seems to be in the recipient decoding... but actually now I see that that doesn't seem to be the reason for the +1. The +1 seems to be due to a piece of the literature and not the piece that I expected. It's 2510.06182]
 What do you still want to look into? ✏️ [Is this actually what the model is trying to understand? Why is the "Mixing Mechanisms" paper the reason for the uncertainty, rather than "Legible failures", which seems to give the more damning evidence (that on a similar model---I think Base and Instruct are similar?---only ~30% was achieved, not 90%?)]
 
-# Lesson 3. What can I do with a claim tree?
+# Lesson 3. What can I learn when the claims is broken down into a claim tree?
 
 The systems we've gone over in class have assumed that better visual representations of traces can lead to better understanding. Is that true? In the next few steps, we'll build up better visual representations, one piece at a time, and try to understand what each piece is giving us.
 
@@ -76,7 +87,7 @@ Did you learn anything new about what ClaimSpy did from looking at the claim tre
 If so, what parts of the claim tree did you use? ✏️ [color and annotations on nodes]
 Did you have to make any modifications to your claim tree? ✏️ [I added highlighting between the subclaims and the parent claim]
 
-# Lesson 4. What can I do with annotation ability?
+# Lesson 4. What can I learn if I have a more fully-featured evidence viewer?
 
 You'll pretty soon come up against a bottleneck that it's hard to keep track of exactly what you think about this claim tree. So now's a good time to add some basic annotation ability. Tell your coding agent to let you add annotations to the claim tree (you can specify which parts) and to keep it persistent across refreshes of the page. Also ask it for a pane that you can open up in the app that shows you all of the annotations and lets you continue to edit it.
 
@@ -146,14 +157,17 @@ ask me before adding any dependency.
 - No other features.
 ```
 
-# Lesson 6... go back to QA again?
+# Lesson 5. What can I learn when I bring Q&A back in again?
 
 When did you actually look at the evidence?
 
 ... What do you want from these various representations?
 [for me, I think it is the ability to pull a bunch of findings together in one place.]
 
-# Lesson 6. What can I learn about a scientific discovery trace run on my own data?
+# Lesson 6. How can I fast-track review of a trace from an agent run on my own data?
+
+**Have students run Claude on their directory and output a trace of its reasoning.**
+Probably ask it it to describe its reasoning, output its intermediate files and artifacts to a known place.
 
 # Reflections
 
