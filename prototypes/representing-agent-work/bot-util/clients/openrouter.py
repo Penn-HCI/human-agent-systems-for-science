@@ -8,8 +8,8 @@ rather than silently falling back to one that retains data.
 Every successful call appends one line to a local spend ledger
 (~/.openrouter-spend/ledger.jsonl) so a separate budget widget can total it.
 
-Put OPENROUTER_API_KEY=sk-or-... in .env next to this file (gitignored), then:
-    uv run python zdr_openrouter.py "What is a p-value?"
+Put OPENROUTER_API_KEY=sk-or-... in bot-util/.env (gitignored), then from bot-util/:
+    uv run python -m clients.openrouter "What is a p-value?"
 """
 
 import datetime as dt
@@ -20,23 +20,13 @@ from pathlib import Path
 
 import requests
 
+from .common import load_dotenv, text_of
+
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "anthropic/claude-opus-5.5"
 LEDGER = Path(os.environ.get("OPENROUTER_LEDGER", Path.home() / ".openrouter-spend" / "ledger.jsonl"))
 
-
-def _load_dotenv(path=Path(__file__).with_name(".env")):
-    """Load KEY=VALUE lines from .env into os.environ (real env vars win)."""
-    if not path.exists():
-        return
-    for line in path.read_text().splitlines():
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            os.environ.setdefault(k.strip(), v.strip().strip("'\""))
-
-
-_load_dotenv()
+load_dotenv()
 
 # Always sent. Callers can't override it: chat() merges these keys in last.
 ZDR_PROVIDER_PREFS = {"zdr": True, "data_collection": "deny"}
@@ -94,10 +84,6 @@ def _log_spend(data):
     }
     with LEDGER.open("a") as f:
         f.write(json.dumps(entry) + "\n")
-
-
-def text_of(data):
-    return data["choices"][0]["message"].get("content") or ""
 
 
 if __name__ == "__main__":

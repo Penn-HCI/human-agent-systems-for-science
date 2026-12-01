@@ -3,24 +3,30 @@
 Models are named <backend>/<model>, e.g. azure-pennchat/GPT-5.4-Mini. Any model
 the gateway serves works; there's no list of them here.
 
-Unlike zdr_openrouter.py, this does NOT enforce zero data retention, and the
-gateway doesn't report a cost, so agent.py's --budget can't stop a run.
+Unlike openrouter.py, this does NOT enforce zero data retention.
 
-Put TRUEFOUNDRY_API_KEY=... in .env next to this file (gitignored), then:
-    uv run python truefoundry.py "What is a p-value?"
+Every successful call appends one line to a local spend ledger
+(~/.truefoundry-spend/ledger.jsonl), with the cost the gateway reports.
+
+Put TRUEFOUNDRY_API_KEY=... in bot-util/.env (gitignored), then from bot-util/:
+    uv run python -m clients.truefoundry "What is a p-value?"
 """
 
+import datetime as dt
+import json
 import os
 import sys
+from pathlib import Path
 
 import requests
 
-from zdr_openrouter import _load_dotenv, text_of
+from .common import load_dotenv, text_of
 
 API_URL = "https://gateway.truefoundry.ai/chat/completions"
 DEFAULT_MODEL = "azure-pennchat/GPT-5.4-Mini"
+LEDGER = Path(os.environ.get("TRUEFOUNDRY_LEDGER", Path.home() / ".truefoundry-spend" / "ledger.jsonl"))
 
-_load_dotenv()
+load_dotenv()
 
 
 def chat(messages, model=DEFAULT_MODEL, *, timeout=300, **params):
@@ -41,7 +47,7 @@ def chat(messages, model=DEFAULT_MODEL, *, timeout=300, **params):
         headers={
             "Authorization": f"Bearer {key}",
             "X-TFY-METADATA": "{}",
-            "X-TFY-LOGGING-CONFIG": '{"enabled": true}',
+            "X-TFY-LOGGING-CONFIG": '{"enabled": false}',
         },
         json={"model": model, "messages": messages, **params},
         timeout=timeout,
@@ -51,7 +57,25 @@ def chat(messages, model=DEFAULT_MODEL, *, timeout=300, **params):
     data = resp.json()
     if "error" in data:
         raise RuntimeError(f"TrueFoundry error: {data['error']}")
+    _log_spend(data)
     return data
+
+
+def _log_spend(data):
+    usage = data.get("usage") or {}
+    LEDGER.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "ts": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "id": data.get("id"),
+        "model": data.get("model"),
+        "prompt_tokens": usage.get("prompt_tokens"),
+        "completion_tokens": usage.get("completion_tokens"),
+        # XXX: costInUSD isn't in the OpenAI API; we're not 100% sure the gateway always sends it.
+        "cost_usd": usage.get("costInUSD", 0.0),
+        "app": "build-a-bot",
+    }
+    with LEDGER.open("a") as f:
+        f.write(json.dumps(entry) + "\n")
 
 
 if __name__ == "__main__":

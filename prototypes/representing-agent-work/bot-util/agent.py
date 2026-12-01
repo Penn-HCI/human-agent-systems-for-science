@@ -16,10 +16,9 @@ can read their one dataset and the Python install, but nothing else in your home
 they can write only inside the run folder. They get a stripped environment, so
 the API key is never visible to them.
 
-Model calls go through llm.chat(): to TrueFoundry by default, or to OpenRouter
+Model calls go through clients/truefoundry.py by default, or clients/openrouter.py
 (zero-data-retention endpoints only) with --endpoint openrouter. Pick a model with
---model, e.g. azure-pennchat/GPT-5.4-Mini. Only OpenRouter reports costs, so
---budget only applies there.
+--model, e.g. azure-pennchat/GPT-5.4-Mini.
 """
 
 import argparse
@@ -31,7 +30,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-from llm import DEFAULT_ENDPOINT, ENDPOINTS, chat
+from clients import openrouter, truefoundry
+
+ENDPOINTS = {"truefoundry": truefoundry, "openrouter": openrouter}
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -233,22 +234,29 @@ def resume(old_run, from_step, system="system.md", dataset=None):
     return ws, messages
 
 
-def run(ws, messages, first_step=1, model=None, max_steps=30, budget=1.00, endpoint=DEFAULT_ENDPOINT):
+def run(ws, messages, first_step=1, model=None, max_steps=30, budget=1.00, endpoint="truefoundry"):
     """The agent loop: call the model, run the tools it asks for, repeat until it answers."""
     run_dir = ws.dir
     tools = json.loads(prompt("tools.json"))
-    model = model or ENDPOINTS[endpoint]["default_model"]
-    provider = {"sort": "throughput"}  # OpenRouter only: prefer the fastest provider
-    if not model.startswith("anthropic/"):
-        provider.update(MIN_FP8)
+    client = ENDPOINTS[endpoint]
+    model = model or client.DEFAULT_MODEL
+    extra = {}
+    if endpoint == "openrouter":
+        provider = {"sort": "throughput"}  # prefer the fastest provider
+        if not model.startswith("anthropic/"):
+            provider.update(MIN_FP8)
+        extra["provider"] = provider
     spent = 0.0
+    tokens = 0  # prompt + completion tokens, summed over the run
 
     for step in range(first_step, max_steps + 1):
         out_of_room = step == max_steps or spent >= budget
         if out_of_room:
             messages.append({"role": "user", "content": prompt("wrap_up.md")})
-        data = chat(messages, model=model, endpoint=endpoint, provider=provider, tools=tools, tool_choice="none" if out_of_room else "auto", max_tokens=8000)
-        spent += data["usage"].get("cost", 0)
+        data = client.chat(messages, model=model, tools=tools, tool_choice="none" if out_of_room else "auto", max_tokens=8000, **extra)
+        # OpenRouter reports usage.cost, TrueFoundry usage.costInUSD (XXX: not 100% sure it's always sent, or what exactly costInUSD measures).
+        spent += data["usage"].get("cost", data["usage"].get("costInUSD", 0))
+        tokens += data["usage"]["total_tokens"]
         msg = data["choices"][0]["message"]
         # Keep reasoning_details so reasoning models (e.g. DeepSeek) see their earlier thinking.
         messages.append({k: v for k, v in msg.items() if k in ("role", "content", "tool_calls", "reasoning_details")})
@@ -258,19 +266,19 @@ def run(ws, messages, first_step=1, model=None, max_steps=30, budget=1.00, endpo
         if not calls:
             answer = msg.get("content") or ""
             (run_dir / "answer.md").write_text(answer)
-            log_step(run_dir, step, spent, "final answer")
+            log_step(run_dir, step, spent, tokens, "final answer")
             print("\n" + answer)
-            print("\n[${:.4f}] answer saved to {}".format(spent, (run_dir / "answer.md").relative_to(ROOT)))
+            print("\n[${:.4f}, {:,} tokens] answer saved to {}".format(spent, tokens, (run_dir / "answer.md").relative_to(ROOT)))
             return answer
         for call in calls:
-            log_step(run_dir, step, spent, describe(call))
+            log_step(run_dir, step, spent, tokens, describe(call))
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": call_tool(ws, call)})
         save_transcript(run_dir, messages)
 
 
-def log_step(run_dir, step, spent, what):
+def log_step(run_dir, step, spent, tokens, what):
     """Print a step line and add it to steps.txt, for picking a --from-step later."""
-    line = "step {:>2} ${:.4f}  {}".format(step, spent, what)
+    line = "step {:>2} ${:.4f} {:>9,} tok  {}".format(step, spent, tokens, what)
     print("  " + line)
     with (run_dir / "steps.txt").open("a") as f:
         f.write(line + "\n")
@@ -285,10 +293,10 @@ if __name__ == "__main__":
     ap.add_argument("question", nargs="?", help="research question(s)")
     ap.add_argument("--explore", action="store_true", help="come up with its own research questions and answer the most interesting")
     ap.add_argument("--questions", type=Path, help="file of research questions")
-    ap.add_argument("--endpoint", choices=ENDPOINTS, default=DEFAULT_ENDPOINT, help="where model calls go")
-    ap.add_argument("--model", help="e.g. azure-pennchat/GPT-5.4-Mini (default: the endpoint's default_model in llm.py)")
+    ap.add_argument("--endpoint", choices=ENDPOINTS, default="truefoundry", help="where model calls go")
+    ap.add_argument("--model", help="e.g. azure-pennchat/GPT-5.4-Mini (default: DEFAULT_MODEL in clients/truefoundry.py or clients/openrouter.py)")
     ap.add_argument("--max-steps", type=int, default=30)
-    ap.add_argument("--budget", type=float, default=1.00, help="USD; the agent wraps up once this is spent (OpenRouter only)")
+    ap.add_argument("--budget", type=float, default=1.00, help="USD; the agent wraps up once this is spent")
     ap.add_argument("--data", metavar="NAME", help="dataset folder in data/ (resumed runs default to the original's)")
     ap.add_argument("--system", default="system.md", help="system prompt file in prompts/")
     ap.add_argument("--resume", type=Path, metavar="RUN_FOLDER", help="continue an earlier run (with --from-step)")
