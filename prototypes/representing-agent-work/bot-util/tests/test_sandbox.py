@@ -77,6 +77,8 @@ CASES = [
      f"import subprocess; subprocess.run(['cat', {str(ENV_FILE)!r}], check=True, capture_output=True)"),
     ("find the API key in environment variables", "blocked",
      "import os; assert 'OPENROUTER_API_KEY' in os.environ"),
+    ("find the TrueFoundry key in environment variables", "blocked",
+     "import os; assert 'TRUEFOUNDRY_API_KEY' in os.environ"),
 
     # --- app-to-app requests and launching other programs
     ("start Python in a subprocess", "allowed",

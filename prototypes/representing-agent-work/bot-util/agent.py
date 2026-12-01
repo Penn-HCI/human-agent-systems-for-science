@@ -14,8 +14,12 @@ Scripts run under macOS's sandbox (sandbox-exec) with no network access and
 can't launch other programs or send requests to other apps. They
 can read their one dataset and the Python install, but nothing else in your home folder;
 they can write only inside the run folder. They get a stripped environment, so
-the API key is never visible to them. All model calls go through
-zdr_openrouter.chat(), which only routes to zero-data-retention endpoints.
+the API key is never visible to them.
+
+Model calls go through llm.chat(): to TrueFoundry by default, or to OpenRouter
+(zero-data-retention endpoints only) with --endpoint openrouter. Pick a model with
+--model, e.g. azure-pennchat/GPT-5.4-Mini. Only OpenRouter reports costs, so
+--budget only applies there.
 """
 
 import argparse
@@ -27,7 +31,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from zdr_openrouter import DEFAULT_MODEL, chat
+from llm import DEFAULT_ENDPOINT, ENDPOINTS, chat
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -229,11 +233,12 @@ def resume(old_run, from_step, system="system.md", dataset=None):
     return ws, messages
 
 
-def run(ws, messages, first_step=1, model=DEFAULT_MODEL, max_steps=30, budget=1.00):
+def run(ws, messages, first_step=1, model=None, max_steps=30, budget=1.00, endpoint=DEFAULT_ENDPOINT):
     """The agent loop: call the model, run the tools it asks for, repeat until it answers."""
     run_dir = ws.dir
     tools = json.loads(prompt("tools.json"))
-    provider = {"sort": "throughput"}  # prefer the fastest provider
+    model = model or ENDPOINTS[endpoint]["default_model"]
+    provider = {"sort": "throughput"}  # OpenRouter only: prefer the fastest provider
     if not model.startswith("anthropic/"):
         provider.update(MIN_FP8)
     spent = 0.0
@@ -242,7 +247,7 @@ def run(ws, messages, first_step=1, model=DEFAULT_MODEL, max_steps=30, budget=1.
         out_of_room = step == max_steps or spent >= budget
         if out_of_room:
             messages.append({"role": "user", "content": prompt("wrap_up.md")})
-        data = chat(messages, model=model, provider=provider, tools=tools, tool_choice="none" if out_of_room else "auto", max_tokens=8000)
+        data = chat(messages, model=model, endpoint=endpoint, provider=provider, tools=tools, tool_choice="none" if out_of_room else "auto", max_tokens=8000)
         spent += data["usage"].get("cost", 0)
         msg = data["choices"][0]["message"]
         # Keep reasoning_details so reasoning models (e.g. DeepSeek) see their earlier thinking.
@@ -280,9 +285,10 @@ if __name__ == "__main__":
     ap.add_argument("question", nargs="?", help="research question(s)")
     ap.add_argument("--explore", action="store_true", help="come up with its own research questions and answer the most interesting")
     ap.add_argument("--questions", type=Path, help="file of research questions")
-    ap.add_argument("--model", default=DEFAULT_MODEL)
+    ap.add_argument("--endpoint", choices=ENDPOINTS, default=DEFAULT_ENDPOINT, help="where model calls go")
+    ap.add_argument("--model", help="e.g. azure-pennchat/GPT-5.4-Mini (default: the endpoint's default_model in llm.py)")
     ap.add_argument("--max-steps", type=int, default=30)
-    ap.add_argument("--budget", type=float, default=1.00, help="USD; the agent wraps up once this is spent")
+    ap.add_argument("--budget", type=float, default=1.00, help="USD; the agent wraps up once this is spent (OpenRouter only)")
     ap.add_argument("--data", metavar="NAME", help="dataset folder in data/ (resumed runs default to the original's)")
     ap.add_argument("--system", default="system.md", help="system prompt file in prompts/")
     ap.add_argument("--resume", type=Path, metavar="RUN_FOLDER", help="continue an earlier run (with --from-step)")
@@ -298,4 +304,4 @@ if __name__ == "__main__":
         first_step = 1
     else:
         ap.error("give a question, --questions FILE, --explore, or --resume RUN_FOLDER")
-    run(ws, messages, first_step, a.model, a.max_steps, a.budget)
+    run(ws, messages, first_step, a.model, a.max_steps, a.budget, a.endpoint)
