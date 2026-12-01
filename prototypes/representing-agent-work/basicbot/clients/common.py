@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 def load_dotenv(path=Path(__file__).parent.parent / ".env"):
-    """Load KEY=VALUE lines from bot-util/.env into os.environ (real env vars win)."""
+    """Load KEY=VALUE lines from basicbot/.env into os.environ (real env vars win)."""
     if not path.exists():
         return
     for line in path.read_text().splitlines():

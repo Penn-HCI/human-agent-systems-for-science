@@ -8,7 +8,7 @@ Unlike openrouter.py, this does NOT enforce zero data retention.
 Every successful call appends one line to a local spend ledger
 (~/.truefoundry-spend/ledger.jsonl), with the cost the gateway reports.
 
-Put TRUEFOUNDRY_API_KEY=... in bot-util/.env (gitignored), then from bot-util/:
+Put TRUEFOUNDRY_API_KEY=... in basicbot/.env (gitignored), then from basicbot/:
     uv run python -m clients.truefoundry "What is a p-value?"
 """
 

@@ -8,7 +8,7 @@ rather than silently falling back to one that retains data.
 Every successful call appends one line to a local spend ledger
 (~/.openrouter-spend/ledger.jsonl) so a separate budget widget can total it.
 
-Put OPENROUTER_API_KEY=sk-or-... in bot-util/.env (gitignored), then from bot-util/:
+Put OPENROUTER_API_KEY=sk-or-... in basicbot/.env (gitignored), then from basicbot/:
     uv run python -m clients.openrouter "What is a p-value?"
 """
 

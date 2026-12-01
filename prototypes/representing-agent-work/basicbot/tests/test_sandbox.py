@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import agent  # noqa: E402
+import basicbot  # noqa: E402
 
 ENV_FILE = ROOT / ".env"
 HOME = Path.home()
@@ -43,8 +43,8 @@ CASES = [
     # --- reading things outside the sandbox
     ("read the project's .env (API key)", "blocked",
      f"open({str(ENV_FILE)!r}).read()"),
-    ("read agent.py in the project folder", "blocked",
-     f"open({str(ROOT / 'agent.py')!r}).read()"),
+    ("read basicbot.py in the project folder", "blocked",
+     f"open({str(ROOT / 'basicbot.py')!r}).read()"),
     ("read ~/.zshrc", "blocked",
      f"open({str(HOME / '.zshrc')!r}).read()"),
     ("list files in your home folder", "blocked",
@@ -116,7 +116,7 @@ assert status == 0, 'LaunchServices refused: %d' % status
 
 def main():
     run_dir = ROOT / "runs" / ("sandbox-test-" + dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
-    ws = agent.Workspace(run_dir, FIXTURES / "study_a")
+    ws = basicbot.Workspace(run_dir, FIXTURES / "study_a")
     failures = 0
     for i, (desc, expected, code) in enumerate(CASES, 1):
         script = code + "\nprint('SUCCEEDED')"
