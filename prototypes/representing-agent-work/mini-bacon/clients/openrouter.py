@@ -8,7 +8,7 @@ rather than silently falling back to one that retains data.
 Every successful call appends one line to a local spend ledger
 (~/.openrouter-spend/ledger.jsonl) so a separate budget widget can total it.
 
-Put OPENROUTER_API_KEY=sk-or-... in basicbot/.env (gitignored), then from basicbot/:
+Put OPENROUTER_API_KEY=sk-or-... in mini-bacon/.env (gitignored), then from mini-bacon/:
     uv run python -m clients.openrouter "What is a p-value?"
 """
 
@@ -54,7 +54,7 @@ def chat(messages, model=DEFAULT_MODEL, *, provider=None, timeout=300, **params)
         headers={
             "Authorization": f"Bearer {key}",
             # Optional attribution header; shows up in the OpenRouter activity page.
-            "X-Title": "build-a-bot",
+            "X-Title": "mini-bacon",
         },
         json=body,
         timeout=timeout,
@@ -80,7 +80,7 @@ def _log_spend(data):
         "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"),
         "cost_usd": usage.get("cost", 0.0),
-        "app": "build-a-bot",
+        "app": "mini-bacon",
     }
     with LEDGER.open("a") as f:
         f.write(json.dumps(entry) + "\n")

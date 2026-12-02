@@ -11,7 +11,7 @@ resolution-markers = [
 ]
 
 [[package]]
-name = "build-a-bot"
+name = "mini-bacon"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

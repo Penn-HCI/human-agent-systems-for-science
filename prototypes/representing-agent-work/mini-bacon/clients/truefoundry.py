@@ -8,7 +8,7 @@ Unlike openrouter.py, this does NOT enforce zero data retention.
 Every successful call appends one line to a local spend ledger
 (~/.truefoundry-spend/ledger.jsonl), with the cost the gateway reports.
 
-Put TRUEFOUNDRY_API_KEY=... in basicbot/.env (gitignored), then from basicbot/:
+Put TRUEFOUNDRY_API_KEY=... in mini-bacon/.env (gitignored), then from mini-bacon/:
     uv run python -m clients.truefoundry "What is a p-value?"
 """
 
@@ -72,7 +72,7 @@ def _log_spend(data):
         "completion_tokens": usage.get("completion_tokens"),
         # XXX: costInUSD isn't in the OpenAI API; we're not 100% sure the gateway always sends it.
         "cost_usd": usage.get("costInUSD", 0.0),
-        "app": "build-a-bot",
+        "app": "mini-bacon",
     }
     with LEDGER.open("a") as f:
         f.write(json.dumps(entry) + "\n")
