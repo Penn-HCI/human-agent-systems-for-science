@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Run Browser</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+</head>
+<body>
+  <aside>
+    <label>Run <select id="runs"></select></label>
+    <ul id="scripts"></ul>
+  </aside>
+
+  <main>
+    <div class="controls">
+      <button id="first" title="First step">⏮</button>
+      <button id="prev" title="Previous step (←)">◀</button>
+      <button id="next" title="Next step (→)">▶</button>
+      <button id="last" title="Last step">⏭</button>
+      <input id="slider" type="range" min="0" max="0" value="0">
+      <span id="position"></span>
+    </div>
+    <p id="status">Loading Python…</p>
+    <pre id="code"></pre>
+  </main>
+
+  <section class="inspector">
+    <h2>Variables <small>before the highlighted line runs</small></h2>
+    <div id="vars"></div>
+
+    <h2>Printed so far</h2>
+    <pre id="output"></pre>
+
+    <h2>Console <small>evaluated at this step</small></h2>
+    <div id="history"></div>
+    <input id="console" placeholder="e.g. m.groupby('Task')['Time'].mean()" autocomplete="off" spellcheck="false">
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>

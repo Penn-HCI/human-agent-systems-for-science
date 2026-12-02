@@ -1,0 +1,79 @@
+:root {
+  --bg: #fff;
+  --text: #1f2328;
+  --muted: #6e7781;
+  --line: #d0d7de;
+  --panel: #f6f8fa;
+  --current: #fff3bf;
+  --changed: #2f81f7;
+  --error: #cf222e;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1117;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --line: #30363d;
+    --panel: #161b22;
+    --current: #3b3317;
+    --changed: #58a6ff;
+    --error: #ff7b72;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 220px 1fr 1fr;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+aside, main, .inspector { overflow: auto; padding: 12px; }
+aside { border-right: 1px solid var(--line); background: var(--panel); }
+.inspector { border-left: 1px solid var(--line); }
+
+pre, input, select { font: 13px/1.4 ui-monospace, Menlo, monospace; }
+h2 { font-size: 14px; margin: 16px 0 6px; }
+h2 small { color: var(--muted); font-weight: normal; }
+
+/* Script list */
+#runs { width: 100%; margin-top: 4px; }
+#scripts { list-style: none; padding: 0; margin: 12px 0 0; }
+#scripts li { padding: 3px 6px; border-radius: 4px; cursor: pointer; word-break: break-all; }
+#scripts li:hover { background: var(--line); }
+#scripts li.selected { background: var(--changed); color: #fff; }
+
+/* Step controls and code */
+.controls { display: flex; gap: 4px; align-items: center; position: sticky; top: -12px; background: var(--bg); padding: 4px 0; }
+.controls input { flex: 1; }
+#position, #status { color: var(--muted); }
+#code { margin: 0; }
+#code div { padding-right: 8px; white-space: pre; }
+#code div.current { background: var(--current); }
+.lineno { display: inline-block; width: 3em; color: var(--muted); text-align: right; margin-right: 1em; user-select: none; }
+
+/* Variables */
+.var { border-left: 3px solid transparent; padding-left: 8px; margin-bottom: 10px; }
+.var.changed { border-left-color: var(--changed); }
+.var-head span { color: var(--muted); }
+.var pre { margin: 2px 0; white-space: pre-wrap; word-break: break-word; }
+
+/* pandas tables */
+.table { overflow: auto; max-height: 320px; margin-top: 4px; border: 1px solid var(--line); }
+.table table { border-collapse: collapse; font-size: 12px; }
+.table th, .table td { padding: 2px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.table thead th { position: sticky; top: 0; background: var(--panel); }
+.table tbody tr:nth-child(even) { background: var(--panel); }
+
+/* Output and console */
+#output { max-height: 240px; overflow: auto; background: var(--panel); padding: 8px; margin: 0; }
+#history .entry { margin-bottom: 8px; }
+#history pre { margin: 2px 0; white-space: pre-wrap; }
+#history .input { color: var(--muted); }
+#history .error { color: var(--error); }
+#console { width: 100%; padding: 6px; border: 1px solid var(--line); background: var(--bg); color: var(--text); }

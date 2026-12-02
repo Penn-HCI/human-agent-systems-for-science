@@ -1,10 +1,10 @@
 """Scientific discovery agent: writes data processing scripts, runs them, reads
 the outputs, and answers research questions about a dataset in data/<name>/.
 
-    uv run python mini_bacon.py --data study1 "Which task took participants longest on average?"
-    uv run python mini_bacon.py --data study1 --questions questions.md --budget 2.00
-    uv run python mini_bacon.py --data study1 --explore --budget 3.00
-    uv run python mini_bacon.py --resume runs/20260929-153432 --from-step 13
+    uv run python minibacon.py --data study1 "Which task took participants longest on average?"
+    uv run python minibacon.py --data study1 --questions questions.md --budget 2.00
+    uv run python minibacon.py --data study1 --explore --budget 3.00
+    uv run python minibacon.py --resume runs/20260929-153432 --from-step 13
 
 Each run gets a folder runs/<timestamp>/ holding the scripts the model wrote,
 their outputs, the full message transcript, the final answer, and steps.txt

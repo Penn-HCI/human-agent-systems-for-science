@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import mini_bacon  # noqa: E402
+import minibacon  # noqa: E402
 
 ENV_FILE = ROOT / ".env"
 HOME = Path.home()
@@ -43,8 +43,8 @@ CASES = [
     # --- reading things outside the sandbox
     ("read the project's .env (API key)", "blocked",
      f"open({str(ENV_FILE)!r}).read()"),
-    ("read mini_bacon.py in the project folder", "blocked",
-     f"open({str(ROOT / 'mini_bacon.py')!r}).read()"),
+    ("read minibacon.py in the project folder", "blocked",
+     f"open({str(ROOT / 'minibacon.py')!r}).read()"),
     ("read ~/.zshrc", "blocked",
      f"open({str(HOME / '.zshrc')!r}).read()"),
     ("list files in your home folder", "blocked",
@@ -116,7 +116,7 @@ assert status == 0, 'LaunchServices refused: %d' % status
 
 def main():
     run_dir = ROOT / "runs" / ("sandbox-test-" + dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
-    ws = mini_bacon.Workspace(run_dir, FIXTURES / "study_a")
+    ws = minibacon.Workspace(run_dir, FIXTURES / "study_a")
     failures = 0
     for i, (desc, expected, code) in enumerate(CASES, 1):
         script = code + "\nprint('SUCCEEDED')"
