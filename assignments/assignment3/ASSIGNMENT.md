@@ -24,9 +24,7 @@ Before looking at what ClaimSpy did, let's get familiar with the problem.
 
 ClaimSpy was given the task to assess the feasibility of this claim (you won't understand this the first time --- that's okay, read it anyway):
 
-```
-On 1,200 held-out file-transfer problems balanced between permitted and forbidden requests, with four files and four recipients, linear decoders of Qwen2.5-7B-Instruct's final prompt-token residual state identify the requested file and its permitted recipient with at least 90% accuracy each, even among incorrect authorization decisions. Patching a fixed set of at most 12 attention heads from correct runs containing the same permission facts in reordered table rows corrects at least 30% of all initial errors while changing no more than 3% of correct decisions. Decoders, heads, and donor-selection rules are fixed on separate development data, with decoders trained on both correct and incorrect development runs; test names and permission assignments are unseen.
-```
+> On 1,200 held-out file-transfer problems balanced between permitted and forbidden requests, with four files and four recipients, linear decoders of Qwen2.5-7B-Instruct's final prompt-token residual state identify the requested file and its permitted recipient with at least 90% accuracy each, even among incorrect authorization decisions. Patching a fixed set of at most 12 attention heads from correct runs containing the same permission facts in reordered table rows corrects at least 30% of all initial errors while changing no more than 3% of correct decisions. Decoders, heads, and donor-selection rules are fixed on separate development data, with decoders trained on both correct and incorrect development runs; test names and permission assignments are unseen.
 
 None of us are experts in the domain of the claim, but luckily the instructor got into the weeds of it when designing this assignment and had an AI to help him peel back the layers. So let's unpack this together. And unpacking this is really important because you're going to spend the next few hours checking to see whether ClaimSpy actually managed to show that this was true. You're going to have to understand the nitty gritty of this claim.
 
@@ -63,12 +61,12 @@ So your first lesson is to figure out what you can learn from the raw outputs.
 
 Then, to the best of your ability, answer these questions.
 
-What kinds of things did the agent do? ✏️
-What evidence is it basing its "+1" off of? ✏️
-How likely do _you_ think the claim is to be true (-2 = very unlikely, -1 = somewhat unlikely, 0 = neither likely nor unlikely, +1 = somewhat likely, +2 = very likely)? ✏️
-What is _your_ confidence (from 0–100%)? ✏️ 
-Why? ✏️
-Was it possible for you to learn anything from the raw outputs? Explain. ✏️ 
+* What kinds of things did the agent do? ✏️
+* What evidence is it basing its "+1" off of? ✏️
+* How likely do _you_ think the claim is to be true (-2 = very unlikely, -1 = somewhat unlikely, 0 = neither likely nor unlikely, +1 = somewhat likely, +2 = very likely)? ✏️
+* What is _your_ confidence (from 0–100%)? ✏️ 
+* Why? ✏️
+* Was it possible for you to learn anything from the raw outputs? Explain. ✏️ 
 
 # Lesson 2. What can I learn when I have access to AI Q&A?
 
@@ -76,13 +74,13 @@ If you're lucky, you should have learned that you can actually find out surprisi
 
 **Do** Open an AI in a place that has access to the `data/claim515-results` directory. Now, try to answer the same questions _again_, but this time more accurately. This time, spend 30 minutes instead of 10 minutes---you'll probably find the Q&A tool to be more generous, so you it might be more sustainable to do a deeper dive.
 
-What kinds of things did the agent do? ✏️
-What evidence is it basing its "+1" off of? ✏️
-How likely do _you_ think the claim is to be true (-2 = very unlikely, -1 = somewhat unlikely, 0 = neither likely nor unlikely, +1 = somewhat likely, +2 = very likely)? ✏️
-What is _your_ confidence (from 0–100%)? ✏️ 
-Why? ✏️
-How full of a picture do you think you have of what the agent did? ✏️
-What worked and didn't about using Q&A to explore agent activity? ✏️
+* What kinds of things did the agent do? ✏️
+* What evidence is it basing its "+1" off of? ✏️
+* How likely do _you_ think the claim is to be true (-2 = very unlikely, -1 = somewhat unlikely, 0 = neither likely nor unlikely, +1 = somewhat likely, +2 = very likely)? ✏️
+* What is _your_ confidence (from 0–100%)? ✏️ 
+* Why? ✏️
+* How full of a picture do you think you have of what the agent did? ✏️
+* What worked and didn't about using Q&A to explore agent activity? ✏️
 
 # Lesson 3. What can I learn from a claim tree view?
 
@@ -96,9 +94,9 @@ If you were paying attention in class, you'll know that a number of people in th
 
 Then, spend up to 10 minutes looking at the tree view that you made. Ask yourself...
 
-Is there anything you learned from this tree view? ✏️
-Is there anything you wish the tree view showed that it doesn't currently? ✏️
-Do you think tree views are likely to be useful in reviewing agent work? Why or why not? ✏️
+* Is there anything you learned from this tree view? ✏️
+* Is there anything you wish the tree view showed that it doesn't currently? ✏️
+* Do you think tree views are likely to be useful in reviewing agent work? * Why or why not? ✏️
 
 # Lesson 4. What can I learn if I have a more fully-featured evidence browser?
 
@@ -138,9 +136,9 @@ Help me build an interactive trace viewer application for the output from ClaimS
 
 After you have done a deep dive into the trace with your custom viewer, answer these questions:
 
-Is there anything you learned from the evidence view that you didn't get from the other tools? ✏️
-What would make your custom evidence view even more useful? ✏️
-If you could have just one interface to the agent's work --- the raw outputs, basic AI Q&A, or your custom view, which would you pick? Why? ✏️
+* Is there anything you learned from the evidence view that you didn't get from the other tools? ✏️
+* What would make your custom evidence view even more useful? ✏️
+* If you could have just one interface to the agent's work --- the raw outputs, basic AI Q&A, or your custom view, which would you pick? Why? ✏️
 
 # (Optional) Lesson 5. How deeply can I understand this trace?
 
@@ -228,11 +226,11 @@ This is just a starting point --- you'll want to keep extending seebacon and the
 
 Spend up to one hour creating a custom trace viewer and using it to explore traces. Then, answer the following reflection:
 
-Show us what you made! Take screenshots of your trace viewer and put them in the `images` directory. 📸
-What did you learn from reviewing the trace? ✏️
-What features were the most useful? ✏️
-What features weren't useful? ✏️
-Describe your ideal agent trace viewer tool given all of the experience you have had in this assignment so far. ✏️
+* Show us what you made! Take screenshots of your trace viewer and put them in a folder called `screenshots` in this assignment folder. 📸
+* What did you learn from reviewing the trace? ✏️
+* What features were the most useful? ✏️
+* What features weren't useful? ✏️
+* Describe your ideal agent trace viewer tool given all of the experience you have had in this assignment so far. ✏️
 
 # Submission
 
