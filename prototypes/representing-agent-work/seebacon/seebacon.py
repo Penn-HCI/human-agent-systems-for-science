@@ -91,6 +91,9 @@ class Workspace:
         (run_dir / "dataset.txt").write_text(dataset.name + "\n")
         self.profile = run_dir / "sandbox.sb"
         self.profile.write_text(sandbox_profile(run_dir, self.dataset))
+        # Loaded before every script, to record which script line printed each output line.
+        (run_dir / ".trace").mkdir()
+        shutil.copy(ROOT / "trace_output.py", run_dir / ".trace" / "sitecustomize.py")
 
     def resolve(self, rel):
         """Resolve a model-supplied path, refusing anything outside the run folder or its dataset."""
@@ -131,7 +134,12 @@ class Workspace:
             "LANG": "en_US.UTF-8",
             "PYTHONDONTWRITEBYTECODE": "1",
             "MPLCONFIGDIR": str(self.dir / ".mpl"),
+            # For .trace/sitecustomize.py (trace_output.py): which script, and where to save its line map.
+            "PYTHONPATH": str(self.dir / ".trace"),
+            "SEEBACON_SCRIPT": str(script),
+            "SEEBACON_LINE_MAP": str(self.dir / "outputs" / (name + ".lines.json")),
         }
+        (self.dir / "outputs" / (name + ".lines.json")).unlink(missing_ok=True)  # don't keep a stale map
         try:
             r = subprocess.run(
                 ["/usr/bin/sandbox-exec", "-f", str(self.profile), sys.executable, str(script)],

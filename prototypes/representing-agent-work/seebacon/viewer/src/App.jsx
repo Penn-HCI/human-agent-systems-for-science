@@ -180,6 +180,8 @@ function ScriptPanel({ name, lines, runPath }) {
   const [code, setCode] = useState(null);
   const [log, setLog] = useState(null);
   const [breakpoint, setBreakpoint] = useState(null); // a line to stop at in the debugger
+  const [lineMap, setLineMap] = useState({}); // stdout line (from 0) -> script lines that printed it
+  const [traced, setTraced] = useState([]); // script lines behind the output line under the mouse
   // Handled by the seebacon-debug VS Code extension (debug/vscode-extension).
   const debugLink = "vscode://seebacon.seebacon-debug/debug?" +
     new URLSearchParams({ run: runPath, script: name, ...(breakpoint && { line: breakpoint }) });
@@ -187,7 +189,18 @@ function ScriptPanel({ name, lines, runPath }) {
   useEffect(() => {
     fetchText("scripts/" + name + ".py").then(setCode);
     fetchText("outputs/" + name + ".log").then(setLog);
+    // Written by seebacon's trace_output.py; older runs don't have it.
+    fetchText("outputs/" + name + ".lines.json").then((t) => setLineMap(t ? JSON.parse(t) : {}));
   }, [name]);
+
+  // Hovering an output line highlights the code that printed it, scrolled into view within the code box.
+  const logLines = (log ?? "(no output log)").split("\n");
+  const stdoutStart = logLines.indexOf("--- stdout") + 1; // the log starts "exit code N", "--- stdout"
+  const hoverOutput = (i) => {
+    const lines = lineMap[i - stdoutStart] || [];
+    setTraced(lines);
+    if (lines.length) document.querySelector(`.code [data-line="${lines[0]}"]`)?.scrollIntoView({ block: "nearest" });
+  };
   // Scroll lines cited by Claude into view.
   useEffect(() => {
     if (code && lines) document.querySelector(`.code [data-line="${lines[0]}"]`)?.scrollIntoView({ block: "center" });
@@ -201,8 +214,10 @@ function ScriptPanel({ name, lines, runPath }) {
       for (let i = n.lines[0]; i <= n.lines[1]; i++) noted.add(i);
     }
   }
+  // Code on the left, output on the right, each scrolling on its own.
   return (
-    <>
+    <div className="script-panel">
+      <div className="column">
       <h3>{name}.py <Actions target={"script:" + name} label={name + ".py"} /></h3>
       <p>
         <a href={debugLink}>Debug in VS Code</a>
@@ -210,7 +225,8 @@ function ScriptPanel({ name, lines, runPath }) {
       </p>
       <pre className="code" data-target={"script:" + name}>
         {(code ?? "(not found)").split("\n").map((line, i) => (
-          <div key={i} data-line={i + 1} className={cited(i + 1) ? "cited" : noted.has(i + 1) ? "noted" : ""}>
+          <div key={i} data-line={i + 1}
+            className={traced.includes(i + 1) ? "traced" : cited(i + 1) ? "cited" : noted.has(i + 1) ? "noted" : ""}>
             <span className={"lineno" + (breakpoint === i + 1 ? " breakpoint" : "")} title="Stop here in the debugger"
               onClick={() => setBreakpoint(breakpoint === i + 1 ? null : i + 1)}>{i + 1}</span>
             {line}
@@ -218,9 +234,19 @@ function ScriptPanel({ name, lines, runPath }) {
         ))}
       </pre>
       <NoteList target={"script:" + name} />
+      </div>
+      <div className="column">
       <h3>Output <Actions target={"log:" + name} label={name + " output"} /></h3>
-      <pre className="wrap" data-target={"log:" + name}>{log ?? "(no output log)"}</pre>
+      {Object.keys(lineMap).length > 0 && <p className="muted">Hover over an output line to see the code that printed it.</p>}
+      <pre className="wrap" data-target={"log:" + name} onMouseLeave={() => setTraced([])}>
+        {logLines.map((line, i) => (
+          <div key={i} className={lineMap[i - stdoutStart] ? "has-trace" : ""} onMouseEnter={() => hoverOutput(i)}>
+            {line || " "}
+          </div>
+        ))}
+      </pre>
       <NoteList target={"log:" + name} />
-    </>
+      </div>
+    </div>
   );
 }

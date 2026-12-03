@@ -21,6 +21,11 @@ aside { display: grid; } /* item panel above, chat below; rows are set in App.js
 .citation blockquote, .excerpt blockquote { margin: 2px 0; padding-left: 8px; border-left: 3px solid #ccc; white-space: pre-wrap; }
 .chat textarea { height: 4em; font: inherit; }
 .cited { background: #cde4ff; }
+.traced { background: #c8f0c8; }
+.has-trace:hover { background: #c8f0c8; }
+/* Script panel: code and output side by side, filling the panel, each column scrolling on its own. */
+.script-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 100%; }
+.script-panel .column { overflow: auto; min-width: 0; min-height: 0; }
 
 .node { width: 300px; box-sizing: border-box; padding: 8px; border: 1px solid #999; border-radius: 6px; background: white; }
 .node ul { margin: 4px 0 0; padding-left: 0; list-style: none; }
