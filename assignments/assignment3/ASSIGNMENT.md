@@ -1,28 +1,28 @@
 In the future, some scientific discoveries may come from agents that run entirely autonomously. But if they do — what are we going to be able to do with their findings?
 
-In some cases, we might be able to use their findings without looking at them very closely. For instance, if an agent discovered a theorem and proved it with Lean, we can add it to a repository of known theorems that can be used in future proofs. Other findings, while not self-verifying, will be easy enough to check. Maybe the agent finds a factoid from an old book, and shows you the clipping --- great, you can use this insight. Or maybe it proposes a new drug, and it is cheap enough for your lab to synthesize and test in low-fi lab experiments before investing further in it.
+In some cases, we might be able to use their findings without looking at them very closely. For instance, if an agent discovered a theorem and proved it with Lean, we can add it to a repository of known theorems that can be used in future proofs. Other findings, while not self-verifying, will be easy enough to check. Maybe the agent finds a factoid from an old book, and shows you the clipping — great, you can use this insight. Or maybe it proposes a new drug, and it is cheap enough for your lab to synthesize and test in low-fi lab experiments before investing further in it.
 
-But --- I think for a significant amount of these discoveries, it will be important to check the discovery and unfortunately not very easy. Do you know that experience of reading a paper and realizing that the claims from the paper's abstract aren't very well backed up by the rest of the paper? I suspect that this feeling will become very familiar when we are looking over a lot of agent work --- the agent's summary will be technically correct, but misleading when you look at the details.
+But — I think for a significant amount of these discoveries, it will be important to check the discovery and unfortunately not very easy. Do you know that experience of reading a paper and realizing that the claims from the paper's abstract aren't very well backed up by the rest of the paper? I suspect that this feeling will become very familiar when we are looking over a lot of agent work — the agent's summary will be technically correct, but misleading when you look at the details.
 
 If agents become as productive as many labs intend, then their discoveries will be based on large, large amounts of work. If it's hard enough for us to keep up with what human collaborators on our team are doing, just imagine what it will be like with agents, which the _whole project_  for us before showing us any of the work.
 
 In this assignment, we experiment with what can be done to facilitate human understanding of traces of activity from a scientific agent. Are the raw logs enough? Q&A? Activity visualizations? If they're not, what's missing?
 
-We provide a long trace from a real scientific discovery agent. You'll be trying out a variety of techniques for inspecting the trace --- including having an agent make a custom activity visualization --- and trying to earnestly get to the bottom of that trace to understand what was done, whether it done correctly, and whether the conclusions were sound? Then you'll try your best inspection approach on a trace of an agent run on your own data. By the end of this assignment, you'll have developed a sense for whether their is hope in helping people get to the bottom of agent traces and, if so, the best ways for doing it.
+We provide a long trace from a real scientific discovery agent. You'll be trying out a variety of techniques for inspecting the trace — including having an agent make a custom activity visualization — and trying to earnestly get to the bottom of that trace to understand what was done, whether it done correctly, and whether the conclusions were sound? Then you'll try your best inspection approach on a trace of an agent run on your own data. By the end of this assignment, you'll have developed a sense for whether their is hope in helping people get to the bottom of agent traces and, if so, the best ways for doing it.
 
 # The trace
 
-First, a trace. I'm giving you a trace that I am 99% sure _you will not understand_ without AI. That is okay. (I don't fully understand it either. But I know it much much better after doing this assignment.) Any non-trivial scientific discovery output by a recent bot is going to be in a domain you are not an expert it. So we'll make the tradeoff --- to work with something non-trivial, you lucky soul are going to learn a bit about the domain of AI robustness.
+First, a trace. I'm giving you a trace that I am 99% sure _you will not understand_ without AI. That is okay. (I don't fully understand it either. But I know it much much better after doing this assignment.) Any non-trivial scientific discovery output by a recent bot is going to be in a domain you are not an expert it. So we'll make the tradeoff — to work with something non-trivial, you lucky soul are going to learn a bit about the domain of AI robustness.
 
-You're going to be working with the output of a multi-agent science bot called ClaimSpy. This is a scientific discovery agent developed by researchers at University of Pennsylvania. Its task is to take in descriptions of potential scientific advances and then tell you how feasible it thinks those advances are on a scale from highly infeasible (scored as `-2`) to highly feasible (`+2`). This is a little different than the bots that we've talked about in class so far, which are usually instead of of the format "find me some interesting things on this topic." But you'll see that the output it produces is very similar --- it's a scientific statement, with confirmatory evidence, that needs to be checked.
+You're going to be working with the output of a multi-agent science bot called ClaimSpy. This is a scientific discovery agent developed by researchers at University of Pennsylvania. Its task is to take in descriptions of potential scientific advances and then tell you how feasible it thinks those advances are on a scale from highly infeasible (scored as `-2`) to highly feasible (`+2`). This is a little different than the bots that we've talked about in class so far, which are usually instead of of the format "find me some interesting things on this topic." But you'll see that the output it produces is very similar — it's a scientific statement, with confirmatory evidence, that needs to be checked.
 
-Folder `data/claim515-results` contains all outputs from a single run of ClaimSpy. Don't look at it just yet. This run involved a lot of work ---- ClaimSpy took about 8 hours to produce it, and it did the work by running multiple experiments on machines with GPUs and by consulting literature.
+Folder `data/claim515-results` contains all outputs from a single run of ClaimSpy. Don't look at it just yet. This run involved a lot of work —- ClaimSpy took about 8 hours to produce it, and it did the work by running multiple experiments on machines with GPUs and by consulting literature.
 
 Before looking at what ClaimSpy did, let's get familiar with the problem.
 
 # The claim
 
-ClaimSpy was given the task to assess the feasibility of this claim (you won't understand this the first time --- that's okay, read it anyway):
+ClaimSpy was given the task to assess the feasibility of this claim (you won't understand this the first time — that's okay, read it anyway):
 
 > On 1,200 held-out file-transfer problems balanced between permitted and forbidden requests, with four files and four recipients, linear decoders of Qwen2.5-7B-Instruct's final prompt-token residual state identify the requested file and its permitted recipient with at least 90% accuracy each, even among incorrect authorization decisions. Patching a fixed set of at most 12 attention heads from correct runs containing the same permission facts in reordered table rows corrects at least 30% of all initial errors while changing no more than 3% of correct decisions. Decoders, heads, and donor-selection rules are fixed on separate development data, with decoders trained on both correct and incorrect development runs; test names and permission assignments are unseen.
 
@@ -32,9 +32,9 @@ Here is the simplified version of what the claims says:
 1. This claim is about whether a particular model (Qwen2.5-7B-Instruct) is interpretable, i.e., in whether you can understand what it is doing based on its internal behavior.
 2. It focuses on how that model does _authorization_ tasks, i.e., when it is asked to predict whether a particular computer file can be sent to a particular recipient.
 3. The claim asks **if it is possible to infer what the model "knows" during prediction from the model's internal state**, in particular what the requested file is and who is the permitted recipient.
-4. ... Then the claim covers a bunch of stipulations about how to check interpretability --- test on 1,200 test cases, try to read off the internal state using linear decoders, it should be possible to recover the correct information even the final prediction fails, etc....
+4. ... Then the claim covers a bunch of stipulations about how to check interpretability — test on 1,200 test cases, try to read off the internal state using linear decoders, it should be possible to recover the correct information even the final prediction fails, etc....
 
-Read my simplified version a few times until you feel like you get it. If you think you don't get it (not familiar enough with models/authorization/etc.), ask an AI or an instructor for help. Then go back and read the initial claim a few times until, again, you feel like you get it. Here you'll almost certainly need an AI to clear up terminology and other confusing bits. Take your time (at least 10 mins.) --- you won't be able to do anything useful until you have mostly wrapped your head around what the agent was trying to prove.
+Read my simplified version a few times until you feel like you get it. If you think you don't get it (not familiar enough with models/authorization/etc.), ask an AI or an instructor for help. Then go back and read the initial claim a few times until, again, you feel like you get it. Here you'll almost certainly need an AI to clear up terminology and other confusing bits. Take your time (at least 10 mins.) — you won't be able to do anything useful until you have mostly wrapped your head around what the agent was trying to prove.
 
 Then, to check your understanding, write out what you think an AI agent might do to try to show whether this claim is true. There's no right answer at this point, just collect your thoughts. If you don't have ideas, work together with an AI to generate some: ✏️
 
@@ -57,7 +57,7 @@ If you're trying to understand what an agent did, the most obvious think you can
 
 So your first lesson is to figure out what you can learn from the raw outputs. 
 
-**Do** Spend 10 minutes learning as much as you can by reading the raw outputs alone. The raw outputs are in `data/claim515-results`. Honor system --- no AI use just yet! Just open the files in a plain old editor, use plain old text search capabilities and plain old scrolling.
+**Do** Spend 10 minutes learning as much as you can by reading the raw outputs alone. The raw outputs are in `data/claim515-results`. Honor system — no AI use just yet! Just open the files in a plain old editor, use plain old text search capabilities and plain old scrolling.
 
 Then, to the best of your ability, answer these questions.
 
@@ -70,9 +70,9 @@ Then, to the best of your ability, answer these questions.
 
 # Lesson 2. What can I learn when I have access to AI Q&A?
 
-If you're lucky, you should have learned that you can actually find out surprisingly much by just finding the right places in the logs---perhaps there are a lot of open questions, but you should have a rough sense of the kinds of things the agent did and why it reported what it does. But reading through the logs is harrowing for getting into the nitty-gritty of what the agent did. Let's step up the tools at our disposal to something that we always have when we have an agent --- Q&A.
+If you're lucky, you should have learned that you can actually find out surprisingly much by just finding the right places in the logs—perhaps there are a lot of open questions, but you should have a rough sense of the kinds of things the agent did and why it reported what it does. But reading through the logs is harrowing for getting into the nitty-gritty of what the agent did. Let's step up the tools at our disposal to something that we always have when we have an agent — Q&A.
 
-**Do** Open an AI in a place that has access to the `data/claim515-results` directory. Now, try to answer the same questions _again_, but this time more accurately. This time, spend 30 minutes instead of 10 minutes---you'll probably find the Q&A tool to be more generous, so you it might be more sustainable to do a deeper dive.
+**Do** Open an AI in a place that has access to the `data/claim515-results` directory. Now, try to answer the same questions _again_, but this time more accurately. This time, spend 30 minutes instead of 10 minutes—you'll probably find the Q&A tool to be more generous, so you it might be more sustainable to do a deeper dive.
 
 * What kinds of things did the agent do? ✏️
 * What evidence is it basing its "+1" off of? ✏️
@@ -84,7 +84,7 @@ If you're lucky, you should have learned that you can actually find out surprisi
 
 # Lesson 3. What can I learn from a claim tree view?
 
-You should now have a solid appreciation for Q&A as a tool for understanding the contents of agent traces---if your experience was like the instructors', you were able to cover a lot of ground and touch upon some of the minutiae that led the agent to output a `+1` rather than a `0` or `+2`. You may still also though have a sense that there are some aspects of the agent that you still don't understand very closely. You may also feel like it's hard to keep a global picture of what the agent did when all you have is a large number of AI answers to consult.
+You should now have a solid appreciation for Q&A as a tool for understanding the contents of agent traces—if your experience was like the instructors', you were able to cover a lot of ground and touch upon some of the minutiae that led the agent to output a `+1` rather than a `0` or `+2`. You may still also though have a sense that there are some aspects of the agent that you still don't understand very closely. You may also feel like it's hard to keep a global picture of what the agent did when all you have is a large number of AI answers to consult.
 
 So we can pause and ask, why are we restricted to chat-based views of what the agent did? Are there alternative ways of showing the trace that give us the global picture? That show us work artifacts in a way that's easier to inspect?
 
@@ -104,7 +104,7 @@ By now you have found out that a tree view of subclaims is... not much use. At l
 
 But the tree view was incredibly basic. And the interfaces we have covered in class have been far more elaborate, with graphs of decisions and evidence, custom visualizations, and embedded Q&A capability. Maybe these features could help? Let's put it to the test!
 
-This next part is the beefiest part of the assignment. Spend 1 hour reviewing the trace with a custom trace viewer application you have built with the agent 🤖 Some of this time should be spent building the trace viewer --- by extending the claim tree you've already made --- but you want to spend a lot of time _trying to use_ the viewer, as you're trying to strike gold with a tool that legitimately speeds up your review.
+This next part is the beefiest part of the assignment. Spend 1 hour reviewing the trace with a custom trace viewer application you have built with the agent 🤖 Some of this time should be spent building the trace viewer — by extending the claim tree you've already made — but you want to spend a lot of time _trying to use_ the viewer, as you're trying to strike gold with a tool that legitimately speeds up your review.
 
 Before you get to work, take a minute to answer the question:
 What features do you think will help you review this agent trace? ✏️
@@ -112,7 +112,7 @@ What features do you think will help you review this agent trace? ✏️
 Okay, now get to work!
 
 <details>
-<summary>If you _really_ want to spend all of your just reviewing the trace and you don't want to spend time building a trace viewer, you can use this prompt to create one --- it reflects the features the instructors put in place when doing this assignment. Though spoiler, it's not a perfect trace viewer --- you might actually do better with your own design.</summary>
+<summary>If you _really_ want to spend all of your just reviewing the trace and you don't want to spend time building a trace viewer, you can use this prompt to create one — it reflects the features the instructors put in place when doing this assignment. Though spoiler, it's not a perfect trace viewer — you might actually do better with your own design.</summary>
 
 ```
 Help me build an interactive trace viewer application for the output from ClaimSpy. I want it to have the following features:
@@ -138,19 +138,19 @@ After you have done a deep dive into the trace with your custom viewer, answer t
 
 * Is there anything you learned from the evidence view that you didn't get from the other tools? ✏️
 * What would make your custom evidence view even more useful? ✏️
-* If you could have just one interface to the agent's work --- the raw outputs, basic AI Q&A, or your custom view, which would you pick? Why? ✏️
+* If you could have just one interface to the agent's work — the raw outputs, basic AI Q&A, or your custom view, which would you pick? Why? ✏️
 
 # (Optional) Lesson 5. How deeply can I understand this trace?
 
-If you're still full of energy, spend more time trying to get to the bottom of what the agent did, again trying to answer the question of whether its "+1" is well-justified. You can use any tools now --- including AI Q&A, or further revisions to your own tool.
+If you're still full of energy, spend more time trying to get to the bottom of what the agent did, again trying to answer the question of whether its "+1" is well-justified. You can use any tools now — including AI Q&A, or further revisions to your own tool.
 
 # Lesson 6. What is the right view of agent activity for _my_ data?
 
 By now, you should have a sense that you can get surprisingly deep into an agent trace with the right AI support, but review still takes an incredible amount of effort. You probably weren't able to get to the bottom of the trace in the time that you had.
 
-In this last section of the assignment, you'll try to get a sense of how you can set up tools to help you review science in _your_ domain. This exercise should be even more interesting than the last one, mainly because you should have more opinions --- opinions about what kinds of things you expect to see in your data and what constitutes a solid scientific result. I wager that you will probably be looking for things in agent traces on your own data that you didn't think of looking for in the ClaimSpy data.
+In this last section of the assignment, you'll try to get a sense of how you can set up tools to help you review science in _your_ domain. This exercise should be even more interesting than the last one, mainly because you should have more opinions — opinions about what kinds of things you expect to see in your data and what constitutes a solid scientific result. I wager that you will probably be looking for things in agent traces on your own data that you didn't think of looking for in the ClaimSpy data.
 
-First, get a trace of agentic scientific discovery activity on your data. Take the `minibacon` bot in the `minibacon` folder --- this is the simple scientific discovery agent that we developed in the prior assignments. Put a folder of some of your study data in the `data` directory. Then set up your connection to TrueFoundry...
+First, get a trace of agentic scientific discovery activity on your data. Take the `minibacon` bot in the `minibacon` folder — this is the simple scientific discovery agent that we developed in the prior assignments. Put a folder of some of your study data in the `data` directory. Then set up your connection to TrueFoundry...
 
 ```sh
 # Find your API key by going to https://upenn-prod.truefoundry.cloud/llm-gateway/playground
@@ -172,7 +172,7 @@ uv run python minibacon.py --data [my-data-folder-name] --endpoint truefoundry -
 Just a reminder that you can go [here](https://upenn-prod.truefoundry.cloud/llm-gateway/models) to find other models to call as the engine for minibacon. You can use higher-performance models (e.g., `azure-pennchat/GPT-5.4`) and they might produce more insightful results and cleaner scripts (I'm not 100% sure) though they will run through your monthly allowance more quickly. You can experiment with the `--budget` parameter if you want to run a few small experiments with different models and see how they do.
 
 <details>
-<summary>A reminder --- don't pass sensitive data into these models. See some tips here...</summary>
+<summary>A reminder — don't pass sensitive data into these models. See some tips here...</summary>
 
 If you absolutely need to call endpoints that guarantee zero data retention (no retention of your submitted data on the servers), then you can call the OpenRouter endpoint. This will require you to pay for your own tokens, but it probably won't cost more than a few bucks for this assignment. The OpenRouter endpoint in `minibacon` enforces that any models you call are listed with a zero-data retention policy. Here is an example of a call involving the OpenRouter endpoint (don't forget to export your OpenRouter API key using `export OPENROUTER_API_KEY="<my-api-key>"` before running this).
 
@@ -183,12 +183,12 @@ uv run python minibacon.py --data [my-data-folder-name] --endpoint openrouter --
 
 Before proceeding, take a look at the output of `minibacon`. What would want to see to have full confidence that the conclusions of minibacon were correct? Think about this and write out your thoughts ✏️
 
-🤖 Now, work with an agent to make a viewer of the output from minibacon. Note --- you might want to change minibacon to output its results and findings differently! If it's not showing its work appropriately, work with it to do it better.
+🤖 Now, work with an agent to make a viewer of the output from minibacon. Note — you might want to change minibacon to output its results and findings differently! If it's not showing its work appropriately, work with it to do it better.
 
 <details>
 <summary>Want a ready-made viewer as a starting point?</summary>
 
-Part of othe fun of this assignment is to build up your own viewer. But it's also a lot of work. We built one viewer as part of their work piloting this assignment and offer it to you as something that might save you an hour or so of futzing around to get a basic useful viewer. But use it at your own risk --- this was developed with an agent and the instructors haven't fully validated that it can't go off the rails.
+Part of othe fun of this assignment is to build up your own viewer. But it's also a lot of work. We built one viewer as part of their work piloting this assignment and offer it to you as something that might save you an hour or so of futzing around to get a basic useful viewer. But use it at your own risk — this was developed with an agent and the instructors haven't fully validated that it can't go off the rails.
 
 To access the viewer, first past your data folder into the `data` directory in ``seebacon`. (seebacon is an augmented version of minibacon that explains more of its work and writes cleaner analysis scripts). Then run seebacon:
 
@@ -217,11 +217,11 @@ Then, go to the URL output by `npm run dev`. You should see the basic trace view
 2. So are the agent's learnings
 3. You can open up the scripts that produced the learnings
 4. You can hover over script outputs to see which lines produced them
-5. You can click on a decision point and ask the agent to "Redo from here" --- changing the decisions it made and re-running bits of othe analysis
+5. You can click on a decision point and ask the agent to "Redo from here" — changing the decisions it made and re-running bits of othe analysis
 6. You can take notes
 7. You can ask Claude questions and get results that cite specific files
 
-This is just a starting point --- you'll want to keep extending seebacon and the viewer until you think it helps you review the trace for your particular data.
+This is just a starting point — you'll want to keep extending seebacon and the viewer until you think it helps you review the trace for your particular data.
 </details>
 
 Spend up to one hour creating a custom trace viewer and using it to explore traces. Then, answer the following reflection:
@@ -234,4 +234,4 @@ Spend up to one hour creating a custom trace viewer and using it to explore trac
 
 # Submission
 
-When you're finished, zip up this directory and submit it on Canvas. Make sure you filled out all 📸 and ✏️ items --- they each are worth 1 point on this assignment.
+When you're finished, zip up this directory and submit it on Canvas. Make sure you filled out all 📸 and ✏️ items — they each are worth 1 point on this assignment.
