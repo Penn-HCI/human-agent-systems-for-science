@@ -51,7 +51,7 @@ The goal of this assignment, again, is to help you develop opinions about how we
 
 Which do you think will be most helpful? Write it down your expectation here and come back later to see if you were right: ✏️
 
-# Lesson 1. What can I learn from agents' raw outputs?
+## Lesson 1. What can I learn from agents' raw outputs?
 
 If you're trying to understand what an agent did, the most obvious think you can do is just look at the trace it left behind describing what it did! Some agents are talkative, others are less so... ClaimSpy was actually quite talkative and left a huge amount of data behind about the steps it followed. Some of it it actually tried to produce in human-readable form!
 
@@ -68,7 +68,7 @@ Then, to the best of your ability, answer these questions.
 * Why? ✏️
 * Was it possible for you to learn anything from the raw outputs? Explain. ✏️ 
 
-# Lesson 2. What can I learn when I have access to AI Q&A?
+## Lesson 2. What can I learn when I have access to AI Q&A?
 
 If you're lucky, you should have learned that you can actually find out surprisingly much by just finding the right places in the logs—perhaps there are a lot of open questions, but you should have a rough sense of the kinds of things the agent did and why it reported what it does. But reading through the logs is harrowing for getting into the nitty-gritty of what the agent did. Let's step up the tools at our disposal to something that we always have when we have an agent — Q&A.
 
@@ -82,7 +82,7 @@ If you're lucky, you should have learned that you can actually find out surprisi
 * How full of a picture do you think you have of what the agent did? ✏️
 * What worked and didn't about using Q&A to explore agent activity? ✏️
 
-# Lesson 3. What can I learn from a claim tree view?
+## Lesson 3. What can I learn from a claim tree view?
 
 You should now have a solid appreciation for Q&A as a tool for understanding the contents of agent traces—if your experience was like the instructors', you were able to cover a lot of ground and touch upon some of the minutiae that led the agent to output a `+1` rather than a `0` or `+2`. You may still also though have a sense that there are some aspects of the agent that you still don't understand very closely. You may also feel like it's hard to keep a global picture of what the agent did when all you have is a large number of AI answers to consult.
 
@@ -98,7 +98,7 @@ Then, spend up to 10 minutes looking at the tree view that you made. Ask yoursel
 * Is there anything you wish the tree view showed that it doesn't currently? ✏️
 * Do you think tree views are likely to be useful in reviewing agent work? * Why or why not? ✏️
 
-# Lesson 4. What can I learn if I have a more fully-featured evidence browser?
+## Lesson 4. What can I learn if I have a more fully-featured evidence browser?
 
 By now you have found out that a tree view of subclaims is... not much use. At least for a very basic claim tree like the one we're working with. All of the information you saw in the tree was probably already pretty easy to come by in the logs and through Q&A with the trace.
 
@@ -140,11 +140,11 @@ After you have done a deep dive into the trace with your custom viewer, answer t
 * What would make your custom evidence view even more useful? ✏️
 * If you could have just one interface to the agent's work — the raw outputs, basic AI Q&A, or your custom view, which would you pick? Why? ✏️
 
-# (Optional) Lesson 5. How deeply can I understand this trace?
+## (Optional) Lesson 5. How deeply can I understand this trace?
 
 If you're still full of energy, spend more time trying to get to the bottom of what the agent did, again trying to answer the question of whether its "+1" is well-justified. You can use any tools now — including AI Q&A, or further revisions to your own tool.
 
-# Lesson 6. What is the right view of agent activity for _my_ data?
+## Lesson 6. What is the right view of agent activity for _my_ data?
 
 By now, you should have a sense that you can get surprisingly deep into an agent trace with the right AI support, but review still takes an incredible amount of effort. You probably weren't able to get to the bottom of the trace in the time that you had.
 
