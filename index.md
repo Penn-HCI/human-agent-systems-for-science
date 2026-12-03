@@ -61,7 +61,7 @@ This is a rough schedule, and it will be continually updated for the next few we
 
 This class will have 7 assignments (also liable to be updated). Assignment #1-4 focus on augmenting _individual_ scientific activity, and #5-6 on _collaborative_ and _community_-level activity. Almost all assignments will provide opportunities for students to use the systems they are building in their own research.
 
-* **[Assignment 1. Build your scientific "digital twin."](assignments/assignment-1.md)** This is a guided activity in building a scientific discovery agent. It will take in a dataset as input, come up with research questions, explore them, and report out results. Tune it until it resembles your scientific "digital twin," producing results and outputs you fully stand behind without intervention.
+* **Assignment 1. Build your scientific "digital twin."** This is a guided activity in building a scientific discovery agent. It will take in a dataset as input, come up with research questions, explore them, and report out results. Tune it until it resembles your scientific "digital twin," producing results and outputs you fully stand behind without intervention.
 
 * **Assignment 2. Ideate with a custom LLM wiki.** Agents are supposed to help us keep track of more information in knowledge-intensive tasks. Build up a local knowledge base that actually does this for you. Four UI requirements: it has to be dead easy to add data to it; it has to produce an compact and accurate wiki that you actually want to use use; it has to ask for clarification when it doesn't know what's in your data; and you have to be able to query against it. Test it out by using it as a partner in ideating research project ideas.
 
