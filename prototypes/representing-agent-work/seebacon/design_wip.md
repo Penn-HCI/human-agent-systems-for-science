@@ -10,3 +10,4 @@ Viewer for minibacon-style runs. Minimal changes to the bot.
 5. ✅ Redo from a node: `--instruction` on `--resume`
 6. ✅ VS Code debugger: local extension + link handler; sandbox + localhost
 7. ✅ Output → code mapping: `trace_output.py` (loaded as sitecustomize) → `outputs/<name>.lines.json`; hover an output line to see its code
+8. Synthesis (kept light): `purpose` on `run_python` (read from transcript) + `record_learning` {script, learned} → `learnings.jsonl`; script nodes show purpose, a "Learned" node below each

@@ -24,7 +24,17 @@ aside { display: grid; } /* item panel above, chat below; rows are set in App.js
 .traced { background: #c8f0c8; }
 .has-trace:hover { background: #c8f0c8; }
 /* Script panel: code and output side by side, filling the panel, each column scrolling on its own. */
-.script-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 100%; }
+.script-panel { display: grid; gap: 6px; height: 100%; } /* columns are set in App.jsx */
+.tok-comment { color: #6a737d; font-style: italic; }
+.tok-string { color: #032f62; background: #f1f8ff; }
+.tok-keyword { color: #d73a49; }
+.tok-number { color: #005cc5; }
+/* Wrap long code lines at the column's edge. Each line is [number][code]; the code's
+   wrapped parts get a hanging indent (set per line in App.jsx). */
+pre.code { white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.code > div { display: flex; }
+pre.code .lineno { flex: none; }
+.code-text { flex: 1; min-width: 0; }
 .script-panel .column { overflow: auto; min-width: 0; min-height: 0; }
 
 .node { width: 300px; box-sizing: border-box; padding: 8px; border: 1px solid #999; border-radius: 6px; background: white; }
@@ -38,6 +48,10 @@ aside { display: grid; } /* item panel above, chat below; rows are set in App.js
 .redo { margin: 16px 0; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
 .redo textarea { display: block; width: 100%; box-sizing: border-box; height: 4em; margin: 4px 0; font: inherit; }
 .script { font-family: monospace; background: #f6f6f6; }
+.script .purpose { font-family: system-ui, sans-serif; font-size: 12px; color: #555; margin-top: 4px; }
+.learned { border-color: #8a6; background: #f4f9ef; }
+aside .learned { margin: 8px 0; padding: 6px 8px; border: 1px solid #8a6; border-radius: 4px; }
+aside .learned p { margin: 4px 0; }
 .script.missing { border-style: dashed; color: #999; }
 
 .chosen { font-weight: 600; }

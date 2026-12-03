@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Background, Controls, ReactFlow, ReactFlowProvider, useNodesInitialized, useNodesState, useReactFlow,
 } from "@xyflow/react";
-import { buildGraph, layout } from "./graph";
+import { buildGraph, layout, learningsByScript } from "./graph";
 import { nodeTypes } from "./nodes";
 import { AddNote, AllNotes, NoteList, NotesContext, saveNotes, useNotes } from "./notes";
 import { AttachToChat, Chat, ChatContext } from "./chat";
@@ -21,6 +21,45 @@ function RunList() {
       {names.map((n) => <div key={n}><a href={"?run=" + n}>{n}</a></div>)}
     </div>
   );
+}
+
+// Drag a divider: calls onMove with each mouse position until the button is released.
+const drag = (onMove) => (e) => {
+  e.preventDefault();
+  const stop = () => {
+    window.removeEventListener("mousemove", onMove);
+    window.removeEventListener("mouseup", stop);
+  };
+  window.addEventListener("mousemove", onMove);
+  window.addEventListener("mouseup", stop);
+};
+
+// A little Python syntax highlighting, one line at a time (so a string spanning lines isn't colored).
+const PYTHON_TOKENS = new RegExp([
+  /(#.*$)/.source, // comment
+  /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/.source, // string
+  /\b(def|class|return|if|elif|else|for|while|in|not|and|or|is|import|from|as|with|try|except|finally|raise|lambda|pass|break|continue|yield|assert|del|global|None|True|False)\b/.source, // keyword
+  /\b(\d+(?:\.\d+)?)\b/.source, // number
+].join("|"), "g");
+const TOKEN_CLASSES = [null, "tok-comment", "tok-string", "tok-keyword", "tok-number"];
+
+function highlight(line) {
+  const parts = [];
+  let last = 0;
+  for (const match of line.matchAll(PYTHON_TOKENS)) {
+    parts.push(line.slice(last, match.index));
+    const kind = match.findIndex((group, i) => i > 0 && group !== undefined);
+    parts.push(<span key={match.index} className={TOKEN_CLASSES[kind]}>{match[0]}</span>);
+    last = match.index + match[0].length;
+  }
+  parts.push(line.slice(last));
+  return parts;
+}
+
+// When a code line wraps, indent the wrapped parts 4 characters past the line's own indentation.
+function hangingIndent(line) {
+  const indent = line.length - line.trimStart().length + 4;
+  return { paddingLeft: indent + "ch", textIndent: -indent + "ch" };
 }
 
 // The buttons next to each item's title: take a note on it, or attach it to the next question for Claude.
@@ -44,17 +83,6 @@ function RunViewer() {
   const [chatContext, setChatContext] = useState([]); // excerpts attached to the next question
   const [panelWidth, setPanelWidth] = useState(Math.round(window.innerWidth * 0.4));
   const [chatHeight, setChatHeight] = useState(Math.round(window.innerHeight * 0.4));
-
-  // Drag a divider: calls onMove with each mouse position until the button is released.
-  const drag = (onMove) => (e) => {
-    e.preventDefault();
-    const stop = () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", stop);
-    };
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", stop);
-  };
   const clamp = (x, max) => Math.min(Math.max(x, 150), max - 150);
   const resizePanel = drag((e) => setPanelWidth(clamp(window.innerWidth - e.clientX, window.innerWidth)));
   const resizeChat = drag((e) => setChatHeight(clamp(window.innerHeight - e.clientY, window.innerHeight)));
@@ -79,11 +107,11 @@ function RunViewer() {
   // `lines` highlights those lines of a script.
   const open = async (target, lines) => {
     const [kind, name] = [target.split(":")[0], target.slice(target.indexOf(":") + 1)];
-    if (kind === "decision") setSelected({ type: "decision", data: run.decisions.findLast((d) => d.id === name) });
-    else if (kind === "script" || kind === "log") setSelected({ type: "script", name, lines: kind === "script" ? lines : null });
+    if (kind === "decision") setSelected({ type: "decision", data: run.decisions.findLast((d) => d.id === name) });    else if (kind === "script" || kind === "log" || kind === "learned") setSelected({ type: "script", name, lines: kind === "script" ? lines : null });
     else if (kind === "file") setSelected({ type: "text", target, title: name, text: await fetchText(name) });
     else setSelected(textItem(kind));
   };
+  // A script's "Learned" node opens the script, which shows what was learned next to its code and output.
   const select = (_, node) => open(node.type === "decision" ? "decision:" + node.data.id : "script:" + node.data.name);
 
   return (
@@ -110,7 +138,10 @@ function RunViewer() {
         <aside style={{ gridTemplateRows: "1fr 6px " + chatHeight + "px" }}>
           <div className="panel">
             {selected?.type === "decision" && <DecisionPanel d={selected.data} open={open} />}
-            {selected?.type === "script" && <ScriptPanel key={selected.name} name={selected.name} lines={selected.lines} runPath={run.path} />}
+            {selected?.type === "script" && (
+              <ScriptPanel key={selected.name} name={selected.name} lines={selected.lines} runPath={run.path}
+                purpose={run.purposes[selected.name]} learned={learningsByScript(run)[selected.name] || []} />
+            )}
             {selected?.type === "text" && (
               <>
                 <h3>{selected.title} <Actions target={selected.target} label={selected.title} /></h3>
@@ -176,12 +207,17 @@ function DecisionPanel({ d, open }) {
   );
 }
 
-function ScriptPanel({ name, lines, runPath }) {
+function ScriptPanel({ name, lines, runPath, purpose, learned }) {
   const [code, setCode] = useState(null);
   const [log, setLog] = useState(null);
   const [breakpoint, setBreakpoint] = useState(null); // a line to stop at in the debugger
   const [lineMap, setLineMap] = useState({}); // stdout line (from 0) -> script lines that printed it
   const [traced, setTraced] = useState([]); // script lines behind the output line under the mouse
+  const [codeWidth, setCodeWidth] = useState(50); // percent of the panel taken by the code column
+  const resizeColumns = drag((e) => {
+    const box = document.querySelector(".script-panel").getBoundingClientRect();
+    setCodeWidth(Math.min(Math.max(((e.clientX - box.left) / box.width) * 100, 15), 85));
+  });
   // Handled by the seebacon-debug VS Code extension (debug/vscode-extension).
   const debugLink = "vscode://seebacon.seebacon-debug/debug?" +
     new URLSearchParams({ run: runPath, script: name, ...(breakpoint && { line: breakpoint }) });
@@ -216,9 +252,10 @@ function ScriptPanel({ name, lines, runPath }) {
   }
   // Code on the left, output on the right, each scrolling on its own.
   return (
-    <div className="script-panel">
+    <div className="script-panel" style={{ gridTemplateColumns: codeWidth + "% 6px 1fr" }}>
       <div className="column">
       <h3>{name}.py <Actions target={"script:" + name} label={name + ".py"} /></h3>
+      {purpose && <p><b>Purpose:</b> {purpose}</p>}
       <p>
         <a href={debugLink}>Debug in VS Code</a>
         <span className="muted"> {breakpoint ? "· stops at line " + breakpoint : "· click a line number to add a breakpoint"}</span>
@@ -229,13 +266,21 @@ function ScriptPanel({ name, lines, runPath }) {
             className={traced.includes(i + 1) ? "traced" : cited(i + 1) ? "cited" : noted.has(i + 1) ? "noted" : ""}>
             <span className={"lineno" + (breakpoint === i + 1 ? " breakpoint" : "")} title="Stop here in the debugger"
               onClick={() => setBreakpoint(breakpoint === i + 1 ? null : i + 1)}>{i + 1}</span>
-            {line}
+            <span className="code-text" style={hangingIndent(line)}>{highlight(line)}</span>
           </div>
         ))}
       </pre>
       <NoteList target={"script:" + name} />
       </div>
+      <div className="divider" onMouseDown={resizeColumns} />
       <div className="column">
+      {learned.length > 0 && (
+        <div className="learned">
+          <b>Learned</b> <Actions target={"learned:" + name} label={"learned from " + name} />
+          <div data-target={"learned:" + name}>{learned.map((text, i) => <p key={i}>{text}</p>)}</div>
+          <NoteList target={"learned:" + name} />
+        </div>
+      )}
       <h3>Output <Actions target={"log:" + name} label={name + " output"} /></h3>
       {Object.keys(lineMap).length > 0 && <p className="muted">Hover over an output line to see the code that printed it.</p>}
       <pre className="wrap" data-target={"log:" + name} onMouseLeave={() => setTraced([])}>

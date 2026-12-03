@@ -37,9 +37,25 @@
         "type": "object",
         "properties": {
           "name": {"type": "string", "description": "Short snake_case name, e.g. 'task_time_summary'"},
-          "code": {"type": "string"}
+          "code": {"type": "string"},
+          "purpose": {"type": "string", "description": "One or two sentences: why you are running this script, and what you hope to learn"}
         },
-        "required": ["name", "code"]
+        "required": ["name", "code", "purpose"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_learning",
+      "description": "Record what you learned from a script's output, once you have read it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "script": {"type": "string", "description": "Name of the script (its run_python name)"},
+          "learned": {"type": "string", "description": "What you learned from its output, with the key numbers"}
+        },
+        "required": ["script", "learned"]
       }
     }
   },

@@ -57,9 +57,28 @@ def run_file(run, rel):
     return p if run in p.parents and p.is_file() else None
 
 
-def read_decisions(run):
-    p = run / "decisions.jsonl"
+def read_jsonl(p):
     return [json.loads(line) for line in p.read_text().splitlines() if line.strip()] if p.exists() else []
+
+
+def read_decisions(run):
+    return read_jsonl(run / "decisions.jsonl")
+
+
+def script_purposes(run):
+    """{script name: purpose}, from the run_python calls in the transcript (a rerun's purpose wins)."""
+    p = run / "transcript.json"
+    purposes = {}
+    for m in json.loads(p.read_text()) if p.exists() else []:
+        for call in m.get("tool_calls") or []:
+            if call["function"]["name"] == "run_python":
+                try:
+                    args = json.loads(call["function"].get("arguments") or "{}")
+                except ValueError:
+                    continue
+                if args.get("purpose"):
+                    purposes[args.get("name")] = args["purpose"]
+    return purposes
 
 
 def load_run(run):
@@ -78,6 +97,8 @@ def load_run(run):
         "name": run.name,
         "path": str(run),  # for "Debug in VS Code" links
         "decisions": decisions,
+        "learnings": read_jsonl(run / "learnings.jsonl"),  # [{script, learned}]
+        "purposes": script_purposes(run),
         "scripts": sorted(p.stem for p in (run / "scripts").glob("*.py")),
         "answer": text("answer.md"),
         "steps": text("steps.txt"),
@@ -103,7 +124,7 @@ def target_file(run, target):
     """The run file behind a viewer target like "script:x" or "answer"."""
     kind, _, name = target.partition(":")
     name = re.sub(r"[^\w-]", "", name)
-    rel = {"script": "scripts/{}.py", "log": "outputs/{}.log", "decision": "decisions.jsonl",
+    rel = {"script": "scripts/{}.py", "log": "outputs/{}.log", "decision": "decisions.jsonl", "learned": "learnings.jsonl",
            "answer": "answer.md", "steps": "steps.txt"}.get(kind)
     return run_file(run, rel.format(name)) if rel else None
 

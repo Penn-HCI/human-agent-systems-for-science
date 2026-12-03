@@ -1,4 +1,4 @@
-// The two kinds of graph node: a decision point, and a script it led to.
+// The kinds of graph node: a decision point, a script it led to, and what was learned from that script.
 import { Handle, Position } from "@xyflow/react";
 import { countNotes, useNotes } from "./notes";
 
@@ -39,8 +39,20 @@ function ScriptNode({ data }) {
       {data.missing && " (never written)"}
       {data.unlinked && " (no decision)"}
       <NoteBadge targets={["script:" + data.name, "log:" + data.name]} />
+      {data.purpose && <div className="purpose">{data.purpose}</div>}
+      <Handle type="source" position={Position.Bottom} />
     </div>
   );
 }
 
-export const nodeTypes = { decision: DecisionNode, script: ScriptNode };
+function LearnedNode({ data }) {
+  return (
+    <div className="node learned">
+      <Handle type="target" position={Position.Top} />
+      <div className="kind">Learned <NoteBadge targets={["learned:" + data.name]} /></div>
+      {data.learned.map((text, i) => <div key={i}>{text}</div>)}
+    </div>
+  );
+}
+
+export const nodeTypes = { decision: DecisionNode, script: ScriptNode, learned: LearnedNode };

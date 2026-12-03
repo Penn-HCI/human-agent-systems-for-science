@@ -121,7 +121,8 @@ class Workspace:
         note = "\n[chars {}-{} of {}]".format(offset, end, len(text)) if end < len(text) or offset else ""
         return chunk + note
 
-    def run_python(self, name, code):
+    def run_python(self, name, code, purpose=""):
+        # `purpose` isn't used here; it stays in transcript.json, where the viewer reads it.
         name = "".join(c for c in name if c.isalnum() or c in "_-") or "script"
         script = self.dir / "scripts" / (name + ".py")
         script.write_text(code)
@@ -159,6 +160,12 @@ class Workspace:
             f.write(json.dumps(decision) + "\n")
         return "recorded"
 
+    def record_learning(self, script, learned):
+        """Append what was learned from a script's output to learnings.jsonl, for the viewer's graph."""
+        with (self.dir / "learnings.jsonl").open("a") as f:
+            f.write(json.dumps({"script": script, "learned": learned}) + "\n")
+        return "recorded"
+
 
 def truncate(text, limit=MAX_TOOL_OUTPUT):
     if len(text) <= limit:
@@ -172,7 +179,7 @@ def call_tool(ws, call):
     try:
         args = json.loads(fn.get("arguments") or "{}")
         tool = {"list_files": ws.list_files, "read_file": ws.read_file, "run_python": ws.run_python,
-                "record_decision": ws.record_decision}[fn["name"]]
+                "record_decision": ws.record_decision, "record_learning": ws.record_learning}[fn["name"]]
         return tool(**args)
     except Exception as e:  # report errors to the model so it can correct itself
         return "error: {}: {}".format(type(e).__name__, e)
@@ -188,6 +195,8 @@ def describe(call):
         return "run_python scripts/{}.py ({} lines)".format(args.get("name"), len(args.get("code", "").splitlines()))
     if fn["name"] == "record_decision":
         return "record_decision {} ({}): {}".format(args.get("id"), args.get("kind"), args.get("decision"))
+    if fn["name"] == "record_learning":
+        return "record_learning {}: {}".format(args.get("script"), args.get("learned"))
     return "{}({})".format(fn["name"], ", ".join("{}={!r}".format(k, v) for k, v in args.items()))
 
 
@@ -247,8 +256,8 @@ def resume(old_run, from_step, system="system.md", dataset=None, instruction=Non
     recorded = {m["tool_call_id"]: m["content"].replace(old_prefix, "") for m in messages if m["role"] == "tool"}
     for m in messages:
         for call in m.get("tool_calls") or []:
-            # Replay decisions too, so the new run's decisions.jsonl includes the earlier steps' decisions.
-            if call["function"]["name"] in ("run_python", "record_decision") and call_tool(ws, call) != recorded.get(call["id"]):
+            # Replay decisions and learnings too, so the new run's .jsonl files include the earlier steps'.
+            if call["function"]["name"] in ("run_python", "record_decision", "record_learning") and call_tool(ws, call) != recorded.get(call["id"]):
                 print("  warning: replayed {} gave different output than the original run".format(describe(call)))
     if instruction:
         messages.append({"role": "user", "content": "The scientist reviewing your work asks you to redo the analysis from here:\n\n" + instruction})
