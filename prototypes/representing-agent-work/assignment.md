@@ -200,6 +200,12 @@ Before proceeding, take a look at the output of `minibacon`. What would want to 
 
 Stop once you've _fully understand_ the quality of the agent's work, or after you've sunk a considerable amount of time into it. Then, complete the following reflection:
 
+**Next steps**:
+- recommend you trying for a bit to make something functional!
+- if you are having trouble --- you can use ours --- seebacon, an extended version of the model that just so happens to be... incredibly verbose!
+- and then our viewer interface
+- how close does this get you to understanding your data? may need to extend it with new libraries and approaches.
+
 First, take screenshots of the tool you made for reviewing the trace. We want to see what you built! Place them in a folder called `screenshots`. Then:
 What features in your trace viewer were most helpful for figuring out what the agent did? ✏️
 Were there any features that were not very helpful? ✏️
