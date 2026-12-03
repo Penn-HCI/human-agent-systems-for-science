@@ -201,15 +201,11 @@ Before proceeding, take a look at the output of `minibacon`. What would want to 
 Stop once you've _fully understand_ the quality of the agent's work, or after you've sunk a considerable amount of time into it. Then, complete the following reflection:
 
 First, take screenshots of the tool you made for reviewing the trace. We want to see what you built! Place them in a folder called `screenshots`. Then:
-What features in your trace viewer were most helpful for reviewing the trace? ✏️
-What features were not helpful? ✏️
-How long did it take you to review the trace? ✏️
-If the interface were totally optimized 
-
-After spending some time 
-
-**Continue from here --- try actually building this out**
-**Keep working on reviewing the analysis until you have 100% confidence that it's correct. What did it require? Did you learn anything strange about what the agent did? What user interface features seemed to help the most?**
+What features in your trace viewer were most helpful for figuring out what the agent did? ✏️
+Were there any features that were not very helpful? ✏️
+How long did you spend reviewing the trace? ✏️
+Imagine you were very practiced at using your interface. How quick do you think you could get in reviewing traces? What would the bottlenecks be? ✏️
+Any other thoughts on what your dream interface would be for reviewing agent traces? ✏️
 
 # Reflections
 

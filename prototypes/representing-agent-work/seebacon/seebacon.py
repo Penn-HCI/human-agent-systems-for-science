@@ -145,6 +145,12 @@ class Workspace:
         (self.dir / "outputs" / (name + ".log")).write_text(result)
         return truncate(result)
 
+    def record_decision(self, **decision):
+        """Append one decision point to decisions.jsonl, for the viewer's graph."""
+        with (self.dir / "decisions.jsonl").open("a") as f:
+            f.write(json.dumps(decision) + "\n")
+        return "recorded"
+
 
 def truncate(text, limit=MAX_TOOL_OUTPUT):
     if len(text) <= limit:
@@ -157,7 +163,8 @@ def call_tool(ws, call):
     fn = call["function"]
     try:
         args = json.loads(fn.get("arguments") or "{}")
-        tool = {"list_files": ws.list_files, "read_file": ws.read_file, "run_python": ws.run_python}[fn["name"]]
+        tool = {"list_files": ws.list_files, "read_file": ws.read_file, "run_python": ws.run_python,
+                "record_decision": ws.record_decision}[fn["name"]]
         return tool(**args)
     except Exception as e:  # report errors to the model so it can correct itself
         return "error: {}: {}".format(type(e).__name__, e)
@@ -171,6 +178,8 @@ def describe(call):
         args = {}
     if fn["name"] == "run_python":
         return "run_python scripts/{}.py ({} lines)".format(args.get("name"), len(args.get("code", "").splitlines()))
+    if fn["name"] == "record_decision":
+        return "record_decision {} ({}): {}".format(args.get("id"), args.get("kind"), args.get("decision"))
     return "{}({})".format(fn["name"], ", ".join("{}={!r}".format(k, v) for k, v in args.items()))
 
 
@@ -207,10 +216,11 @@ def start(questions, dataset, system="system.md"):
     return new_workspace(dataset), messages
 
 
-def resume(old_run, from_step, system="system.md", dataset=None):
+def resume(old_run, from_step, system="system.md", dataset=None, instruction=None):
     """Fork `old_run` just before its step `from_step`, with the current system prompt.
 
-    Uses the old run's dataset unless `dataset` is given.
+    Uses the old run's dataset unless `dataset` is given. An `instruction` (e.g. from the
+    viewer's "Redo from here") is added as a message from the scientist at that point.
     """
     if dataset is None and (old_run / "dataset.txt").exists():
         dataset = (old_run / "dataset.txt").read_text().strip()
@@ -229,8 +239,12 @@ def resume(old_run, from_step, system="system.md", dataset=None):
     recorded = {m["tool_call_id"]: m["content"].replace(old_prefix, "") for m in messages if m["role"] == "tool"}
     for m in messages:
         for call in m.get("tool_calls") or []:
-            if call["function"]["name"] == "run_python" and call_tool(ws, call) != recorded.get(call["id"]):
+            # Replay decisions too, so the new run's decisions.jsonl includes the earlier steps' decisions.
+            if call["function"]["name"] in ("run_python", "record_decision") and call_tool(ws, call) != recorded.get(call["id"]):
                 print("  warning: replayed {} gave different output than the original run".format(describe(call)))
+    if instruction:
+        messages.append({"role": "user", "content": "The scientist reviewing your work asks you to redo the analysis from here:\n\n" + instruction})
+        (ws.dir / "instruction.txt").write_text(instruction + "\n")
     return ws, messages
 
 
@@ -246,6 +260,9 @@ def run(ws, messages, first_step=1, model=None, max_steps=30, budget=1.00, endpo
         if not model.startswith("anthropic/"):
             provider.update(MIN_FP8)
         extra["provider"] = provider
+    # Recorded so a redo from the viewer can use the same settings.
+    settings = {"endpoint": endpoint, "model": model, "budget": budget, "max_steps": max_steps}
+    (run_dir / "settings.json").write_text(json.dumps(settings, indent=1))
     spent = 0.0
     tokens = 0  # prompt + completion tokens, summed over the run
 
@@ -301,11 +318,12 @@ if __name__ == "__main__":
     ap.add_argument("--system", default="system.md", help="system prompt file in prompts/")
     ap.add_argument("--resume", type=Path, metavar="RUN_FOLDER", help="continue an earlier run (with --from-step)")
     ap.add_argument("--from-step", type=int, help="step of the earlier run to redo onward (see its steps.txt)")
+    ap.add_argument("--instruction", help="with --resume: what to do differently from that step on")
     a = ap.parse_args()
     if a.resume:
         if not a.from_step:
             ap.error("--resume needs --from-step")
-        ws, messages = resume(a.resume, a.from_step, a.system, a.data)
+        ws, messages = resume(a.resume, a.from_step, a.system, a.data, a.instruction)
         first_step = a.from_step
     elif a.question or a.questions or a.explore:
         ws, messages = start(a.questions.read_text() if a.questions else a.question, a.data, a.system)

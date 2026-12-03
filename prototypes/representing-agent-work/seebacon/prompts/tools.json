@@ -42,5 +42,35 @@
         "required": ["name", "code"]
       }
     }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_decision",
+      "description": "Record a decision point in your analysis: the options you considered, which you chose, and why. Call it when you decide, before acting on the decision.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Short unique id, e.g. 'q1', 'm2', 'f1'"},
+          "kind": {"type": "string", "enum": ["research_question", "method", "follow_up"]},
+          "parent": {"type": "string", "description": "id of the decision this one serves, e.g. the research question a method answers"},
+          "decision": {"type": "string", "description": "What is being decided, e.g. 'Which test compares task times across conditions?'"},
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "option": {"type": "string"},
+                "chosen": {"type": "boolean"},
+                "reason": {"type": "string", "description": "One sentence: why it was chosen, or why not"}
+              },
+              "required": ["option", "chosen", "reason"]
+            }
+          },
+          "scripts": {"type": "array", "items": {"type": "string"}, "description": "Names of the scripts (run_python names) that carry out the chosen option(s)"}
+        },
+        "required": ["id", "kind", "decision", "options"]
+      }
+    }
   }
 ]
