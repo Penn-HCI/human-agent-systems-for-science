@@ -188,60 +188,52 @@ Before proceeding, take a look at the output of `minibacon`. What would want to 
 🤖 Now, work with an agent to make a viewer of the output from minibacon. Note --- you might want to change minibacon to output its results and findings differently! If it's not showing its work appropriately, work with it to do it better.
 
 <details>
-<summary>Having creative block? Here are some things you might try to incorporate into your viewer of agent output.</summary>
+<summary>Want a ready-made viewer as a starting point?</summary>
 
-* plot out its work in a graph, where you show the decision points in analysis (which research questions are under consideration, which statistical methods are being considered, which follow-up analyses are being considered; and which are selected and why)
-* add viewers for generated scripts
-* better yet, add in debuggers for the generated scripts that let you step through them and check the data at each step!
-* make the graph interactive --- allow a user to point to parts in the analysis process and ask that they're done differently. Regenerate bits of the graph as the analysis is redone.
-* as we did with ClaimSpy, add features for note-taking in place and asking follow-questions with Claude that can point you to relevant bits of evidence
+Part of othe fun of this assignment is to build up your own viewer. But it's also a lot of work. We built one viewer as part of their work piloting this assignment and offer it to you as something that might save you an hour or so of futzing around to get a basic useful viewer. But use it at your own risk --- this was developed with an agent and the instructors haven't fully validated that it can't go off the rails.
 
-</details>
+To access the viewer, first past your data folder into the `data` directory in ``seebacon`. (seebacon is an augmented version of minibacon that explains more of its work and writes cleaner analysis scripts). Then run seebacon:
 
-Stop once you've _fully understand_ the quality of the agent's work, or after you've sunk a considerable amount of time into it. Then, complete the following reflection:
-
-**Next steps**:
-- recommend you trying for a bit to make something functional!
-- if you are having trouble --- you can use ours --- seebacon, an extended version of the model that just so happens to be... incredibly verbose!
-- and then our viewer interface
-- how close does this get you to understanding your data? may need to extend it with new libraries and approaches.
-
-First, take screenshots of the tool you made for reviewing the trace. We want to see what you built! Place them in a folder called `screenshots`. Then:
-What features in your trace viewer were most helpful for figuring out what the agent did? ✏️
-Were there any features that were not very helpful? ✏️
-How long did you spend reviewing the trace? ✏️
-Imagine you were very practiced at using your interface. How quick do you think you could get in reviewing traces? What would the bottlenecks be? ✏️
-Any other thoughts on what your dream interface would be for reviewing agent traces? ✏️
-
-# Reflections
-
-What are the different representations good for? Which ones do you think you would probably use if...
-* you were trying to test the feasibilty of an approach?
-* you were trying to publish the results under your name?
-
-Ask the agent to find something surprising in your data, and produce it in a trace with this format:
-
-TODO: generate JSON format that involves:
-- claims that were proven
-  - for each one, subclaims that need to be assumed, confirmed, or ruled out
-  - the status of each of these claims
-- for each step of analysis...
-  - the alternatives that were considered as next steps
-  - if a step was ruled out and not taken, why --- made irrelevant by another step, low priority, error
-  - what claim / subclaim was it addressing. Okay if it was addressing multiple.
-  - why the step was taken --- why it was thought useful to the subclaim, why this particular approach
-  - the plan - what needed to happen in that step - look up literature, analyze data, produce a visualization, etc.
-  - the inputs to the step - (data files, input from previous steps, etc.; for files, include a specific path)
-  - the outputs of the step - (new files (include specific path))
-    - pointers to short verbatim excerpts of the files that can be consulted for context
-  - the degree of force the evidence has on the claim - strongly supports, weakly support, weakly contradicts, strongly contradicts, equivocal
-
-Plug it into your interface above.
-
-```json
+```sh
+# seebacon.py is the name of the augmented minibacon
+cd seebacon
+uv run python seebacon.py --data [my-data-folder-name] --endpoint truefoundry --model azure-pennchat/GPT-5.4-Mini --budget 5 --explore
 ```
 
-Probably have people send Xiaorui a message with your reflections so he can check.
-We are going to talk about this during discussion time in class.
+Then, run the server for the app:
+```sh
+cd seebacon
+uv run python viewer/server.py
+```
 
-# Old content
+Then, while the server runs, open a new terminal shell and run the UI:
+```sh
+cd seebacon
+npm install  # make sure your have a Node.js version 18 or newer
+npm run dev
+```
+
+Then, go to the URL output by `npm run dev`. You should see the basic trace viewer. It has these features in it:
+
+1. Decisions are shown as nodes
+2. So are the agent's learnings
+3. You can open up the scripts that produced the learnings
+4. You can hover over script outputs to see which lines produced them
+5. You can click on a decision point and ask the agent to "Redo from here" --- changing the decisions it made and re-running bits of othe analysis
+6. You can take notes
+7. You can ask Claude questions and get results that cite specific files
+
+This is just a starting point --- you'll want to keep extending seebacon and the viewer until you think it helps you review the trace for your particular data.
+</details>
+
+Spend up to one hour creating a custom trace viewer and using it to explore traces. Then, answer the following reflection:
+
+Show us what you made! Take screenshots of your trace viewer and put them in the `images` directory. 📸
+What did you learn from reviewing the trace? ✏️
+What features were the most useful? ✏️
+What features weren't useful? ✏️
+Describe your ideal agent trace viewer tool given all of the experience you have had in this assignment so far. ✏️
+
+# Submission
+
+When you're finished, zip up this directory and submit it on Canvas. Make sure you filled out all 📸 and ✏️ items --- they each are worth 1 point on this assignment.
