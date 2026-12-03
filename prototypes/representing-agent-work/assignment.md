@@ -148,11 +148,20 @@ If you're still full of energy, spend more time trying to get to the bottom of w
 
 # Lesson 6. What is the right view of agent activity for _my_ data?
 
-By now, you should have a sense that you can get surprisingly deep into an agent trace with the right AI support, but there are still substantial review tasks that take an incredible amount of effort. You probably weren't able to get to the bottom of them in the time that you had.
+By now, you should have a sense that you can get surprisingly deep into an agent trace with the right AI support, but review still takes an incredible amount of effort. You probably weren't able to get to the bottom of the trace in the time that you had.
 
-In this last section of the assignment, you'll try to get a sense of how we can set up tools to help you review science in _your_ domain. In contrast the previous exercises, I hope you have plenty of opinions --- opinions about what kinds of things you expect to see in your data and what constitutes sufficiently valid scientific practice. I wager that you will probably be looking for things in agent traces on your own data that you didn't think of looking for in the ClaimSpy data.
+In this last section of the assignment, you'll try to get a sense of how you can set up tools to help you review science in _your_ domain. This exercise should be even more interesting than the last one, mainly because you should have more opinions --- opinions about what kinds of things you expect to see in your data and what constitutes a solid scientific result. I wager that you will probably be looking for things in agent traces on your own data that you didn't think of looking for in the ClaimSpy data.
 
-First, get a trace of agentic scientific discovery activity on your data. Take the `minibacon` bot in the `minibacon` folder --- this is the simple scientific discovery agent that we developed in the prior assignments. Put a folder of some of your study data in the `data` directory, and then run it on your data as follows:
+First, get a trace of agentic scientific discovery activity on your data. Take the `minibacon` bot in the `minibacon` folder --- this is the simple scientific discovery agent that we developed in the prior assignments. Put a folder of some of your study data in the `data` directory. Then set up your connection to TrueFoundry...
+
+```sh
+# Find your API key by going to https://upenn-prod.truefoundry.cloud/llm-gateway/playground
+# and then clicking on "Code Snippet" in the upper right and then copying the
+# "API Key" that appears in the upper right corner of the side bar.
+export TRUEFOUNDRY_API_KEY="<your-api-key>"
+```
+
+And then run the minibacon bot.
 
 ```sh
 # --endpoint truefoundry              : run on Penn's TrueFoundry (we cover up to $100/mo in credits)
@@ -167,7 +176,7 @@ Just a reminder that you can go [here](https://upenn-prod.truefoundry.cloud/llm-
 <details>
 <summary>A reminder --- don't pass sensitive data into these models. See some tips here...</summary>
 
-If you absolutely need to call endpoints that guarantee zero data retention (no retention of your submitted data on the servers), then you can call the OpenRouter endpoint. This will require you to pay for your own tokens, but it probably won't cost more than a few bucks for this assignment. The OpenRouter endpoint in `minibacon` enforces that any models you call are listed with a zero-data retention policy. Here is an example of a call involving the OpenRouter endpoint.
+If you absolutely need to call endpoints that guarantee zero data retention (no retention of your submitted data on the servers), then you can call the OpenRouter endpoint. This will require you to pay for your own tokens, but it probably won't cost more than a few bucks for this assignment. The OpenRouter endpoint in `minibacon` enforces that any models you call are listed with a zero-data retention policy. Here is an example of a call involving the OpenRouter endpoint (don't forget to export your OpenRouter API key using `export OPENROUTER_API_KEY="<my-api-key>"` before running this).
 
 ```sh
 uv run python minibacon.py --data [my-data-folder-name] --endpoint openrouter --model deepseek/deepseek-v4-pro-0813 --budget 5 --explore              
@@ -188,6 +197,16 @@ Before proceeding, take a look at the output of `minibacon`. What would want to 
 * as we did with ClaimSpy, add features for note-taking in place and asking follow-questions with Claude that can point you to relevant bits of evidence
 
 </details>
+
+Stop once you've _fully understand_ the quality of the agent's work, or after you've sunk a considerable amount of time into it. Then, complete the following reflection:
+
+First, take screenshots of the tool you made for reviewing the trace. We want to see what you built! Place them in a folder called `screenshots`. Then:
+What features in your trace viewer were most helpful for reviewing the trace? ✏️
+What features were not helpful? ✏️
+How long did it take you to review the trace? ✏️
+If the interface were totally optimized 
+
+After spending some time 
 
 **Continue from here --- try actually building this out**
 **Keep working on reviewing the analysis until you have 100% confidence that it's correct. What did it require? Did you learn anything strange about what the agent did? What user interface features seemed to help the most?**
