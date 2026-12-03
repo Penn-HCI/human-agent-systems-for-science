@@ -1,0 +1,11 @@
+{
+  "name": "seebacon-debug",
+  "displayName": "seebacon debug",
+  "description": "Lets the seebacon viewer start a sandboxed debug session for a run's script.",
+  "publisher": "seebacon",
+  "version": "0.0.1",
+  "engines": { "vscode": "^1.80.0" },
+  "main": "extension.js",
+  "activationEvents": ["onUri"],
+  "extensionDependencies": ["ms-python.debugpy"]
+}

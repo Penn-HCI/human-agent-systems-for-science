@@ -110,7 +110,7 @@ function RunViewer() {
         <aside style={{ gridTemplateRows: "1fr 6px " + chatHeight + "px" }}>
           <div className="panel">
             {selected?.type === "decision" && <DecisionPanel d={selected.data} open={open} />}
-            {selected?.type === "script" && <ScriptPanel key={selected.name} name={selected.name} lines={selected.lines} />}
+            {selected?.type === "script" && <ScriptPanel key={selected.name} name={selected.name} lines={selected.lines} runPath={run.path} />}
             {selected?.type === "text" && (
               <>
                 <h3>{selected.title} <Actions target={selected.target} label={selected.title} /></h3>
@@ -176,9 +176,13 @@ function DecisionPanel({ d, open }) {
   );
 }
 
-function ScriptPanel({ name, lines }) {
+function ScriptPanel({ name, lines, runPath }) {
   const [code, setCode] = useState(null);
   const [log, setLog] = useState(null);
+  const [breakpoint, setBreakpoint] = useState(null); // a line to stop at in the debugger
+  // Handled by the seebacon-debug VS Code extension (debug/vscode-extension).
+  const debugLink = "vscode://seebacon.seebacon-debug/debug?" +
+    new URLSearchParams({ run: runPath, script: name, ...(breakpoint && { line: breakpoint }) });
   const { notes } = useNotes();
   useEffect(() => {
     fetchText("scripts/" + name + ".py").then(setCode);
@@ -200,10 +204,16 @@ function ScriptPanel({ name, lines }) {
   return (
     <>
       <h3>{name}.py <Actions target={"script:" + name} label={name + ".py"} /></h3>
+      <p>
+        <a href={debugLink}>Debug in VS Code</a>
+        <span className="muted"> {breakpoint ? "· stops at line " + breakpoint : "· click a line number to add a breakpoint"}</span>
+      </p>
       <pre className="code" data-target={"script:" + name}>
         {(code ?? "(not found)").split("\n").map((line, i) => (
           <div key={i} data-line={i + 1} className={cited(i + 1) ? "cited" : noted.has(i + 1) ? "noted" : ""}>
-            <span className="lineno">{i + 1}</span>{line}
+            <span className={"lineno" + (breakpoint === i + 1 ? " breakpoint" : "")} title="Stop here in the debugger"
+              onClick={() => setBreakpoint(breakpoint === i + 1 ? null : i + 1)}>{i + 1}</span>
+            {line}
           </div>
         ))}
       </pre>

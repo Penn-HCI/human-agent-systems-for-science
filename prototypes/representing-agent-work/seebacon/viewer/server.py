@@ -76,6 +76,7 @@ def load_run(run):
             d["unchanged"] = json.dumps(d, sort_keys=True) in earlier
     return {
         "name": run.name,
+        "path": str(run),  # for "Debug in VS Code" links
         "decisions": decisions,
         "scripts": sorted(p.stem for p in (run / "scripts").glob("*.py")),
         "answer": text("answer.md"),
