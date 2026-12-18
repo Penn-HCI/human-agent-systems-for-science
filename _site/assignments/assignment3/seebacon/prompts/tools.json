@@ -1,0 +1,92 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "list_files",
+      "description": "List files and folders under a path in the working directory (e.g. 'data' or 'data/raw_transcripts'), with sizes in bytes.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string", "description": "Relative path; default '.'"}
+        }
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "read_file",
+      "description": "Read part of a text file in the working directory. Use offset to page through long files.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {"type": "string"},
+          "offset": {"type": "integer", "description": "Character offset to start at; default 0"},
+          "max_chars": {"type": "integer", "description": "Default 5000, at most {max_tool_output}"}
+        },
+        "required": ["path"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "run_python",
+      "description": "Save a Python script as scripts/<name>.py and run it from the working directory. Returns its exit code, stdout and stderr. Reusing a name overwrites that script.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {"type": "string", "description": "Short snake_case name, e.g. 'task_time_summary'"},
+          "code": {"type": "string"},
+          "purpose": {"type": "string", "description": "One or two sentences: why you are running this script, and what you hope to learn"}
+        },
+        "required": ["name", "code", "purpose"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_learning",
+      "description": "Record what you learned from a script's output, once you have read it.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "script": {"type": "string", "description": "Name of the script (its run_python name)"},
+          "learned": {"type": "string", "description": "What you learned from its output, with the key numbers"}
+        },
+        "required": ["script", "learned"]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "record_decision",
+      "description": "Record a decision point in your analysis: the options you considered, which you chose, and why. Call it when you decide, before acting on the decision.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string", "description": "Short unique id, e.g. 'q1', 'm2', 'f1'"},
+          "kind": {"type": "string", "enum": ["research_question", "method", "follow_up"]},
+          "parent": {"type": "string", "description": "id of the decision this one serves, e.g. the research question a method answers"},
+          "decision": {"type": "string", "description": "What is being decided, e.g. 'Which test compares task times across conditions?'"},
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "option": {"type": "string"},
+                "chosen": {"type": "boolean"},
+                "reason": {"type": "string", "description": "One sentence: why it was chosen, or why not"}
+              },
+              "required": ["option", "chosen", "reason"]
+            }
+          },
+          "scripts": {"type": "array", "items": {"type": "string"}, "description": "Names of the scripts (run_python names) that carry out the chosen option(s)"}
+        },
+        "required": ["id", "kind", "decision", "options"]
+      }
+    }
+  }
+]

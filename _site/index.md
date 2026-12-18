@@ -1,4 +1,13 @@
+<style>
+  .notice { background: #fffbe8; border: 1px solid #f0e2a8; border-radius: 6px; padding: 12px 16px; margin-bottom: 16px; display: flow-root; } /* flow-root: box sits beside the floated graphic instead of under it */
+  .notice ~ * { opacity: 0.5; }
+</style>
+
 # Building Human-Agent Systems for Science
+
+<div class="notice">
+  <b>Update</b>: This class will no longer be offered in spring 2027. Unfortunately, I have found myself with teaching commitments that must take priority. It has been a joy to hear of everyone's enthusiasm for this course. I'm crossing my fingers that I can teach it in a future semester. If I do, you can be among the first to be notified by filling out <a href="https://forms.gle/qCfEGKMeshNUy4rx9">this form</a>. - Andrew
+</div>
 
 Imagine we had perfect agents for doing science. What then would good science process look like? In this class, we try to answer this question. We look at the interfaces where people will work with agents and develop new kinds of infrastructure to help them work together better. We start by building a simple scientific discovery agent and exploring mechanisms for human steering and review of agentic work. Then we expand focus. We review the broad array of processes where agents may disrupt scientific workflows, like collaborative sensemaking over data, sharing results, and building repositories of knowledge for the lab and community. In a series of assignments, we build prototype infrastructure to support envisioned scientific workflows and use them on example research problems. In a final project, students build pieces of agentic scientific infrastructure inspired by their own research or interests.
 
@@ -30,30 +39,30 @@ This is a rough schedule, and it will be continually updated for the next few we
 | Mon, Jan 25 | Discussion | Exemplar Scientific Discovery Agents |
 | Wed, Jan 27 | Lecture | Reviewing Agent Output |
 | Mon, Feb 1 | Discussion | Reviewing Agent Output |
-| Wed, Feb 3 | Lecture | Memory Stores |
-| Mon, Feb 8 | Discussion | Memory Stores |
-| Wed, Feb 10 | Lecture | Collaborative Scientific Sensemaking - Concepts |
-| Mon, Feb 15 | Discussion | Collaborative Scientific Sensemaking - Concepts |
-| Wed, Feb 17 | Lecture | Collaborative Scientific Sensemaking - Tools |
-| Mon, Feb 22 | Discussion | Collaborative Scientific Sensemaking - Tools |
-| Wed, Feb 24 | Lecture | Argumentation |
-| Mon, Mar 1 | Discussion | Argumentation |
-| Wed, Mar 3 | Lecture | Literature |
+| Wed, Feb 3 | Lecture | Reviewing Agent Output |
+| Mon, Feb 8 | Discussion | Agentic science tools at Ai2 w/ guest Peter Clark |
+| Wed, Feb 10 | Lecture | Memory Stores |
+| Mon, Feb 15 | Discussion | Memory Stores |
+| Wed, Feb 17 | Lecture | Literature |
+| Mon, Feb 22 | Discussion | Literature |
+| Wed, Feb 24 | Lecture | Collaborative Scientific Sensemaking |
+| Mon, Mar 1 | Discussion | Collaborative Scientific Sensemaking |
+| Wed, Mar 3 | Lecture | Argumentation |
 | Mon, Mar 8 |  | No class — spring break |
 | Wed, Mar 10 |  | No class — spring break |
-| Mon, Mar 15 | Discussion | Literature |
-| Wed, Mar 17 | Lecture | Ex silico |
-| Mon, Mar 22 | Discussion | Project pitches |
-| Wed, Mar 24 | Lecture | Ex silico (continued) |
+| Mon, Mar 15 | Discussion | Argumentation |
+| Wed, Mar 17 | Lecture | Knowledge Commons |
+| Mon, Mar 22 | Discussion | Knowledge Commons |
+| Wed, Mar 24 | Lecture | Ex silico |
 | Mon, Mar 29 | Discussion | Ex silico |
-| Wed, Mar 31 | Lecture | Knowledge Commons |
-| Mon, Apr 5 | Discussion | Knowledge Commons |
-| Wed, Apr 7 | Lecture | Scientific Values |
-| Mon, Apr 12 | Discussion | Scientific Values |
+| Wed, Mar 31 | Lecture | Replication and Reliability |
+| Mon, Apr 5 | Discussion | Replication and Reliability |
+| Wed, Apr 7 | Lecture | Peer Review |
+| Mon, Apr 12 | Discussion | Peer Review |
 | Wed, Apr 14 | Lecture | Publication |
 | Mon, Apr 19 | Discussion | Publication |
-| Wed, Apr 21 | Lecture | Peer Review |
-| Mon, Apr 26 | Discussion | Peer Review |
+| Wed, Apr 21 | Lecture | TBD |
+| Mon, Apr 26 | Discussion | TBD |
 | Wed, Apr 28 |  | Final project presentations |
 | Mon, May 3 |  | Final project presentations |
 
@@ -61,7 +70,7 @@ This is a rough schedule, and it will be continually updated for the next few we
 
 This class will have 7 assignments (also liable to be updated). Assignment #1-4 focus on augmenting _individual_ scientific activity, and #5-6 on _collaborative_ and _community_-level activity. Almost all assignments will provide opportunities for students to use the systems they are building in their own research.
 
-* **[Assignment 1. Build your scientific "digital twin."](assignments/assignment-1.md)** This is a guided activity in building a scientific discovery agent. It will take in a dataset as input, come up with research questions, explore them, and report out results. Tune it until it resembles your scientific "digital twin," producing results and outputs you fully stand behind without intervention.
+* **Assignment 1. Build your scientific "digital twin."** This is a guided activity in building a scientific discovery agent. It will take in a dataset as input, come up with research questions, explore them, and report out results. Tune it until it resembles your scientific "digital twin," producing results and outputs you fully stand behind without intervention.
 
 * **Assignment 2. Ideate with a custom LLM wiki.** Agents are supposed to help us keep track of more information in knowledge-intensive tasks. Build up a local knowledge base that actually does this for you. Four UI requirements: it has to be dead easy to add data to it; it has to produce an compact and accurate wiki that you actually want to use use; it has to ask for clarification when it doesn't know what's in your data; and you have to be able to query against it. Test it out by using it as a partner in ideating research project ideas.
 

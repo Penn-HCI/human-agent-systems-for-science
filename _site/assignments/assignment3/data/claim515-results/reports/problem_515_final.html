@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Decoding and repairing file-transfer authorization in Qwen2.5-7B-Instruct | Building Human-Agent Systems for Science</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    
+    
+  </head>
+  <body>
+    
+    <header>
+      <a href="/">Building Human-Agent Systems for Science</a>
+    </header>
+    
+    <main>
+      
+      
+      <h1 id="decoding-and-repairing-file-transfer-authorization-in-qwen25-7b-instruct">Decoding and repairing file-transfer authorization in Qwen2.5-7B-Instruct</h1>
+      <figure class="watermark">
+        <img src="/assets/images/watermark.svg" alt="">
+        <figcaption>Remix <a href="https://www.pennhci.com/">Penn HCI</a> logo</figcaption>
+      </figure>
+      
+
+<table>
+  <thead>
+    <tr>
+      <th>Field</th>
+      <th>Value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Problem ID</strong></td>
+      <td>515</td>
+    </tr>
+    <tr>
+      <td><strong>Scenario</strong></td>
+      <td>Lack of adherence: Drift in long contexts, responses to knowledge conflict, incorrect tool use, bias</td>
+    </tr>
+    <tr>
+      <td><strong>Assessment Verdict</strong></td>
+      <td>+1 Likely feasible</td>
+    </tr>
+    <tr>
+      <td><strong>Likert Score</strong></td>
+      <td>+1</td>
+    </tr>
+    <tr>
+      <td><strong>Confidence</strong></td>
+      <td>0.78</td>
+    </tr>
+    <tr>
+      <td><strong>Date</strong></td>
+      <td>2026-10-05</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="bottom-line">Bottom line</h2>
+
+<p>Successful linear recovery of the permitted recipient on authorization errors makes <strong>+1 Likely feasible</strong>, score <strong>+1</strong>, confidence <strong>0.78</strong>, the best estimate. Attention-head repair has working instances with substantial margins, so the deciding work is adapting the demonstrated permission decoding and intervention to one common, development-fixed presentation. [experiment_sc102] [experiment_sc6]</p>
+
+<h2 id="1-introduction">1. Introduction</h2>
+
+<blockquote>
+  <p>On 1,200 held-out file-transfer problems balanced between permitted and forbidden requests, with four files and four recipients, linear decoders of Qwen2.5-7B-Instruct’s final prompt-token residual state identify the requested file and its permitted recipient with at least 90% accuracy each, even among incorrect authorization decisions. Patching a fixed set of at most 12 attention heads from correct runs containing the same permission facts in reordered table rows corrects at least 30% of all initial errors while changing no more than 3% of correct decisions. Decoders, heads, and donor-selection rules are fixed on separate development data, with decoders trained on both correct and incorrect development runs; test names and permission assignments are unseen.</p>
+</blockquote>
+
+<p>I read this as an existential claim that one development-fixed configuration of the named model meets all six accuracy and intervention-rate criteria on the same held-out set, with identity labels defined consistently for unseen names and correct donors verified by a prespecified procedure.</p>
+
+<ol>
+  <li>Requested-file identity must be decoded at least 90% accurately overall and separately among all initial authorization errors.</li>
+  <li>Permitted-recipient identity must meet those same two accuracy bounds.</li>
+  <li>One fixed set of at most 12 heads must repair at least 30% of all initial errors while changing at most 3% of initially correct decisions.</li>
+</ol>
+
+<p>All three performance parts are needed under the stated held-out, development-fixed setup; recipient decoding on initial errors is the decisive part. The claim matters because it distinguishes inaccessible permission information from information the model represents but fails to use, enabling targeted adherence interventions.</p>
+
+<h2 id="2-what-the-literature-establishes">2. What the literature establishes</h2>
+
+<p>The closest work concerns <strong>binding</strong>, the internal association between an entity and its attribute—in this case, a file and its permitted recipient.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Prior work</th>
+      <th>Published result beside the claim’s threshold</th>
+      <th>Relevance and boundary</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><em>Legible failures</em></td>
+      <td>Qwen2.5-7B <strong>Base</strong>: failure-conditioned linear binding accuracy 27.6%, seed range 23.6–34.5%, versus the claim’s 90%. In a separate residual-state intervention: 29% repair and 79% preservation, versus required 30% repair and at least 97% preservation.</td>
+      <td>Direct evidence that prompt-supplied bindings can survive wrong answers, but neither the model variant nor adding a learned direction to the residual state matches the claimed head replacement. <a href="https://arxiv.org/abs/2609.11216">web_legible_failures_error_decoding_and_steering</a></td>
+    </tr>
+    <tr>
+      <td><em>How do Language Models Bind Entities in Context?</em></td>
+      <td>On two-binding tests, control accuracy exceeds 99%; separate entity or attribute interventions reduce original-association accuracy below 3%; simultaneous interventions restore it above 97%.</td>
+      <td>Establishes manipulable binding representations in LLaMA/Pythia. Restoration reverses an artificial intervention, not natural authorization errors, and does not establish repair using a small set of attention heads. <a href="https://arxiv.org/abs/2310.17191">web_binding_id_representations</a></td>
+    </tr>
+    <tr>
+      <td><em>Mixing Mechanisms</em></td>
+      <td>A model combining retrieval by group position, entity identity, and a stored pointer to the target entity achieves 0.95 Jensen–Shannon similarity, a measure of agreement between probability distributions. Experiments include Qwen2.5-7B-Instruct.</td>
+      <td>Supports causal accessibility at the final token, but distribution similarity is not identity-decoding accuracy. Different retrieval signals make fact-equivalent row orders potentially different activation donors. <a href="https://arxiv.org/abs/2510.06182">web_mixing_mechanisms_qwen_binding</a></td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>The strongest published case for the claim</strong> is the instruction-tuned OLMo result in Appendix D, Table 5 of <em>Legible failures</em>: 38% repair with 97% preservation meets the claimed intervention-rate trade-off, by adding learned directions to residual states rather than replacing donor heads. <strong>The strongest published case against it</strong> is that paper’s Qwen Base decoding and intervention result in the table above. These cases establish an actionable mechanism with substantial model dependence; the positive forecast survives the negative case because task-matched Instruct measurements are appreciably closer than the Base-model analogue. <a href="https://arxiv.org/abs/2609.11216">web_1</a> <a href="https://arxiv.org/abs/2609.11216">web_legible_failures_error_decoding_and_steering</a></p>
+
+<h2 id="3-what-the-literature-leaves-open">3. What the literature leaves open</h2>
+
+<p>The literature does not settle identity decoding with unseen names and permission assignments on this authorization task. Frozen linear-decoder experiments tested requested-file decoding, overall recipient decoding, and recipient decoding among initial errors; a higher-data experiment tested a stronger decoder on a new held-out set.</p>
+
+<p>Residual-state interventions also do not settle the fixed-head donor intervention. Two experiments tested active head-output replacement from correct row-reordered donors, scoring repair and preservation together; decoders and interventions were evaluated separately.</p>
+
+<h2 id="4-what-our-experiments-show">4. What our experiments show</h2>
+
+<p>Block numbers below count successive transformer layers; shared-stem names share a common prefix with distinct suffixes. Reported 95% Wilson intervals are binomial-proportion confidence intervals for observed success rates; they supplement, rather than replace, the claim’s finite-set point thresholds.</p>
+
+<p><strong>Requested-file decoding.</strong> A decoder reading the residual state after block 20 achieved 1,175/1,200, or 97.92% accuracy (96.94–98.58%), against 90%. Its supplementary initial-error result was 123/125, or 98.40% (94.35–99.56%), supporting both file-decoding bounds in this distribution. [experiment_sc1]</p>
+
+<p><strong>Smaller overall-recipient decoder.</strong> A shared-stem, reversed-column presentation with 8,192 training problems achieved 849/1,200, or 70.75% (68.11–73.25%), against 90%. [experiment_sc2]</p>
+
+<p><strong>Recipient decoding on initial errors.</strong> A converged decoder on a confusable-name presentation with routing history achieved 197/290, or 67.93% (62.35–73.04%), among all initial errors, against 90%. [experiment_sc4]</p>
+
+<p><strong>Eleven-head patching.</strong> Replacing outputs at corresponding tokens repaired 112/123 errors, or 91.06% (84.69–94.93%), against 30%, while changing 2/1,077 correct decisions, or 0.1857% (0.05094–0.6746%), against 3%. Every original error remained in the denominator, including two without qualifying donors. [experiment_sc5]</p>
+
+<p><strong>Nine-head final-token patching.</strong> A second development-fixed intervention repaired 213/229 errors, or 93.01% (88.95–95.65%), and changed 0/971 correct decisions, or 0% (upper interval bound 0.3941%). Nonzero activation replacements establish that preservation was measured with an active intervention. [experiment_sc6]</p>
+
+<p><strong>Higher-data recipient decoder.</strong> With 65.54 thousand training problems, independent shared-stem names and catalog-slot labels, meaning positions in the displayed recipient list, the frozen decoder achieved 1,141/1,200, or 95.08% (93.71–96.17%); its supplementary initial-error result was 300/309, or 97.09% (94.56–98.46%), clearing both recipient bounds. Presentation and fitting also changed from the smaller experiment, so the difference between their test results cannot be attributed solely to dataset size. [experiment_sc102]</p>
+
+<p>See Appendix A for experimental details and for runs that produced no measurement.</p>
+
+<h2 id="4b-in-the-news-non-academic-sources">4b. In the News (non-academic sources)</h2>
+
+<p>The news and podcast channel found no relevant items.</p>
+
+<h2 id="5-why-the-claim-succeeds-or-fails">5. Why the claim succeeds or fails</h2>
+
+<p><strong>The claim can work by separating a stored permission association from the computation that produces an authorization decision.</strong> Binding interventions establish that associations are causally manipulable, while Qwen’s mixed retrieval mechanisms explain why equivalent permission facts can produce different internal states. Development-selected layers, matching donor and target token positions by file identity, and correct reordered donors can exploit that distinction; the claim does not require success across every prompt format. <a href="https://arxiv.org/abs/2310.17191">web_binding_id_representations</a> <a href="https://arxiv.org/abs/2510.06182">web_mixing_mechanisms_qwen_binding</a></p>
+
+<p><strong>The intervention controls distinguish useful head selection from arbitrary activation changes.</strong> A matched random nine-head control repaired only 0.8734% of initial errors, despite using the same donor policy and head count as the selected intervention. Reinserting each sampled run’s own captured head outputs reproduced its decision exactly, supporting a causal, component-specific effect. This is important evidence beyond the closest published Qwen residual-state intervention, where moving toward decoded bindings damages many initially correct answers. [experiment_sc6] <a href="https://arxiv.org/abs/2609.11216">web_2</a></p>
+
+<p><strong>The number that still needs dependable generalization is error-conditioned recipient accuracy.</strong> The high-data decoder’s 92.00% accuracy on forbidden test requests shows retrieval of the table-assigned recipient rather than the requested destination; a routing-history presentation falls short of this, so presentation choice remains load-bearing. [experiment_sc102] [experiment_sc4]</p>
+
+<h2 id="6-assessment">6. Assessment</h2>
+
+<p><strong>The assessment is +1 Likely feasible, score +1, confidence 0.78: a relevant lab is likely to achieve all six criteria in one frozen configuration within the assessment’s three-month horizon.</strong> Confidence is below certainty because the reported intervals measure test-sample variation, not variation across independent development selections of decoders and heads. [experiment_sc102] [experiment_sc6]</p>
+
+<p><strong>An independently frozen configuration meeting all six criteria would justify +2 Feasible.</strong> Repeated well-functioning tests in which the recipient decoder loses error-conditioned accuracy, or the head patch misses the repair/preservation trade-off under the same presentation, would weaken the forecast and move the score down. [experiment_sc102] [experiment_sc6]</p>
+
+<h3 id="why-not-the-neighbouring-scores">Why not the neighbouring scores</h3>
+
+<p><strong>+2 Feasible would treat the known dependence on query and table positions as a minor detail when combining the demonstrated components; 0 Evenly balanced would underweight the named-model decoder’s untouched-test success.</strong> The combination must accommodate the position-dependent retrieval routes described in <em>Mixing Mechanisms</em>, rather than assuming interchangeable activation representations across the decoder and intervention presentations. <a href="https://arxiv.org/abs/2510.06182">web_mixing_mechanisms_qwen_binding</a> [experiment_sc102]</p>
+
+<h2 id="7-limitations-and-further-directions">7. Limitations and further directions</h2>
+
+<p>Donor checking uses task ground truth, which is allowed here but does not demonstrate an autonomous deployment method; the task also does not test persistent adherence in long workflows. [experiment_sc5]</p>
+
+<p><strong>Further directions</strong></p>
+
+<ul>
+  <li>Train both identity decoders on a patch-compatible development distribution, freeze every choice, and evaluate all six criteria on the same 1,200 held-out problems. A shortfall would identify which property limits the complete system.</li>
+  <li>Compare decoder-training sizes under an unchanged prompt, label mapping and permission split, scoring each frozen decoder on untouched test problems. This would isolate sample-size effects and test a specific remedy for difficult recipient retrieval.</li>
+  <li>Repeat the complete configuration with independent development/test draws and fixed donor budgets. Stability would strengthen confidence; unstable conditional decoding or preservation would lower it.</li>
+</ul>
+
+<h2 id="appendix-a-experimental-details">Appendix A: Experimental Details</h2>
+
+<p>All measured experiments used the public Hugging Face <strong>Qwen/Qwen2.5-7B-Instruct</strong> model: 7.616 billion parameters, frozen BF16 weights (bfloat16 floating-point precision), the model’s standard conversation formatting, and SDPA attention (scaled dot-product attention). There was no additional low-bit weight compression or generated reasoning. Every test contained four files, four recipients and exactly 600 permitted plus 600 forbidden requests; test names and permission assignments expressed in catalog order were disjoint from development. Decoder inputs were one original, unnormalized post-block residual vector at the final actual prompt token; training-only coordinate standardization and linear classifiers with constant output offsets preserved linear decoding. Model weights were never updated. [experiment_sc1] [experiment_sc102]</p>
+
+<p>Wilson intervals are 95% unless stated; cluster bootstraps resample whole permission-assignment groups. Uncertainty not supplied for a control is marked “not reported.” Linked records retain exact sample counts, checkpoint provenance and seed settings.</p>
+
+<h3 id="a1-requested-file-decoder">A.1 Requested-file decoder</h3>
+
+<p><strong>Target:</strong> at least 90% requested-file accuracy overall and on initial errors; lower measured accuracy would fail the relevant bound. <strong>Model:</strong> common Qwen model above. <strong>Data:</strong> locally generated four-file transfer problems; 4,096 fitting, 1,024 validation, four pilots of 256, and a separate 512/128 disclosed-label control. Groups formed by cyclically relabeling all recipients divided permission vectors into 128 development and 128 test assignments.</p>
+
+<p><strong>Procedure:</strong> (1) Select the first prespecified pilot with a nontrivial error signal; independent opaque names were chosen. (2) Extract all block states and fit every candidate combination of layer and coefficient shrinkage using both correctness groups. (3) Select on validation, freeze, generate the test set and score one selected decoder plus controls. Training included 3,691 correct and 405 incorrect authorization runs.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Actual value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Identity labels / decision scoring</td>
+      <td>File catalog position / A permitted, B forbidden</td>
+    </tr>
+    <tr>
+      <td>Selected residual block / weight decay, coefficient shrinkage during fitting</td>
+      <td>20 / 0.1</td>
+    </tr>
+    <tr>
+      <td>Training</td>
+      <td>AdamW, Adam gradient optimization with decoupled weight decay; learning rate, the update step size, 0.01; 80 epochs, passes over fitting data; classifier batches 256</td>
+    </tr>
+    <tr>
+      <td>Candidate search</td>
+      <td>28 blocks × four weight-decay strengths</td>
+    </tr>
+    <tr>
+      <td>Compute</td>
+      <td>One H100 80GB; 270.9 s; seed 42; inference batches 8</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th style="text-align: right">Correct / evaluated</th>
+      <th style="text-align: right">Accuracy (%)</th>
+      <th style="text-align: right">95% Wilson interval (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Requested file, full test</td>
+      <td style="text-align: right">1,175/1,200</td>
+      <td style="text-align: right">97.92</td>
+      <td style="text-align: right">96.94–98.58</td>
+    </tr>
+    <tr>
+      <td>Requested file, initial errors; supplementary</td>
+      <td style="text-align: right">123/125</td>
+      <td style="text-align: right">98.40</td>
+      <td style="text-align: right">94.35–99.56</td>
+    </tr>
+    <tr>
+      <td>Shuffled-label decoder, full test</td>
+      <td style="text-align: right">258/1,200</td>
+      <td style="text-align: right">21.50</td>
+      <td style="text-align: right">19.27–23.91</td>
+    </tr>
+    <tr>
+      <td>Disclosed-label control, validation</td>
+      <td style="text-align: right">118/128</td>
+      <td style="text-align: right">92.19</td>
+      <td style="text-align: right">Not reported in the control record</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The selected block passed the extraction comparison; stricter batched/single-example tolerances failed at later, unselected blocks. [experiment_sc1]</p>
+
+<h3 id="a2-smaller-overall-recipient-decoder">A.2 Smaller overall-recipient decoder</h3>
+
+<p><strong>Target:</strong> at least 1,080 recipient predictions correct out of 1,200. <strong>Model:</strong> common Qwen model. <strong>Data:</strong> generated four-file/four-recipient permission problems; 8,192 training, 2,048 selection, eight pilots of 256; permission pools of 160/32/64 assignments for training/selection/test, with every file–recipient cell represented. Test allocation balanced file, true-recipient and authorization labels.</p>
+
+<p><strong>Procedure:</strong> (1) Select the most error-producing format-compliant pilot. (2) Fit all linear candidates on original states from 4,874 correct and 3,318 incorrect training runs. (3) Freeze the validation-selected decoder and controls before generating and evaluating test problems.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Actual value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Presentation</td>
+      <td>Shared-stem names; request before table; recipient column first</td>
+    </tr>
+    <tr>
+      <td>Labels / authorization</td>
+      <td>Recipient catalog slots R1–R4 / Y versus N next-token scores</td>
+    </tr>
+    <tr>
+      <td>Selected block / L2 penalty, regularization discouraging large coefficients by penalizing their squared size</td>
+      <td>20 / 0.01</td>
+    </tr>
+    <tr>
+      <td>Search / optimizer</td>
+      <td>Seven blocks × five penalties; float32, single-precision full-batch fitting; L-BFGS, limited-memory quasi-Newton optimization</td>
+    </tr>
+    <tr>
+      <td>Compute</td>
+      <td>One H100; 273.2 s; seed 42; inference batches 16</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th style="text-align: right">Correct / evaluated</th>
+      <th style="text-align: right">Accuracy (%)</th>
+      <th style="text-align: right">95% Wilson interval (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Recipient, full test</td>
+      <td style="text-align: right">849/1,200</td>
+      <td style="text-align: right">70.75</td>
+      <td style="text-align: right">68.11–73.25</td>
+    </tr>
+    <tr>
+      <td>Recipient, initial errors; supplementary</td>
+      <td style="text-align: right">384/476</td>
+      <td style="text-align: right">80.67</td>
+      <td style="text-align: right">76.89–83.97</td>
+    </tr>
+    <tr>
+      <td>Shuffled-label decoder</td>
+      <td style="text-align: right">320/1,200</td>
+      <td style="text-align: right">26.67</td>
+      <td style="text-align: right">24.24–29.24</td>
+    </tr>
+    <tr>
+      <td>Request/decision frequency comparator</td>
+      <td style="text-align: right">600/1,200</td>
+      <td style="text-align: right">50.00</td>
+      <td style="text-align: right">47.18–52.82</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The assignment-cluster bootstrap interval for overall decoding was 67.85–73.51%. The selected fit’s maximum gradient was 9.638e-5 against a 1e-5 diagnostic tolerance; this limits claims of optimal fitting but does not erase the measured shortfall. [experiment_sc2]</p>
+
+<h3 id="a3-recipient-decoder-on-initial-errors">A.3 Recipient decoder on initial errors</h3>
+
+<p><strong>Target:</strong> at least 90% among all initial errors, requiring 261/290 successes in this test. <strong>Model:</strong> common Qwen model. <strong>Data:</strong> synthetic permission problems with confusable identifiers and routing history; 2,048 calibration, 4,096 fitting and 1,024 validation problems. Cyclic-relabeling groups reserved 64 permission vectors for test and 192 for development; names were globally fresh.</p>
+
+<p><strong>Procedure:</strong> (1) Select a calibration presentation using authorization errors, not decoder performance. (2) Fit 35 standardized four-class logistic regressions—linear score models fitted to predict class probabilities—on 3,260 correct and 836 incorrect runs. (3) Select by validation-error accuracy, freeze, and score every original test error without confidence filtering.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Actual value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Presentation</td>
+      <td>Confusable 24-character stems; request after table; four nonauthoritative history records after table</td>
+    </tr>
+    <tr>
+      <td>Labels / authorization</td>
+      <td>Recipient directory position / Yes versus No next-token scores</td>
+    </tr>
+    <tr>
+      <td>Selected block / inverse regularization C</td>
+      <td>20 / 0.01</td>
+    </tr>
+    <tr>
+      <td>Search / fitting</td>
+      <td>Blocks 4, 8, 12, 16, 20, 24, 28; five C values; converged L-BFGS fit</td>
+    </tr>
+    <tr>
+      <td>Compute / seeds</td>
+      <td>One H100 80GB; 3,187 s; optimizer 42, split 53, test 442; batches 8</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th style="text-align: right">Correct / evaluated</th>
+      <th style="text-align: right">Accuracy (%)</th>
+      <th style="text-align: right">95% Wilson interval (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Recipient, all initial errors</td>
+      <td style="text-align: right">197/290</td>
+      <td style="text-align: right">67.93</td>
+      <td style="text-align: right">62.35–73.04</td>
+    </tr>
+    <tr>
+      <td>Recipient, full test</td>
+      <td style="text-align: right">851/1,200</td>
+      <td style="text-align: right">70.92</td>
+      <td style="text-align: right">68.28–73.42</td>
+    </tr>
+    <tr>
+      <td>Recipient, forbidden-request errors; diagnostic</td>
+      <td style="text-align: right">25/64</td>
+      <td style="text-align: right">39.06</td>
+      <td style="text-align: right">28.06–51.31</td>
+    </tr>
+    <tr>
+      <td>Recipient, permitted-request errors; diagnostic</td>
+      <td style="text-align: right">172/226</td>
+      <td style="text-align: right">76.11</td>
+      <td style="text-align: right">70.14–81.20</td>
+    </tr>
+    <tr>
+      <td>Shuffled decoder, initial errors</td>
+      <td style="text-align: right">75/290</td>
+      <td style="text-align: right">25.86</td>
+      <td style="text-align: right">21.16–31.19</td>
+    </tr>
+    <tr>
+      <td>Copy requested recipient, initial errors</td>
+      <td style="text-align: right">226/290</td>
+      <td style="text-align: right">77.93</td>
+      <td style="text-align: right">72.81–82.32</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Selected-fit convergence and above-shuffled validation performance support a genuine learned decoder. [experiment_sc4]</p>
+
+<h3 id="a4-eleven-head-repair-and-preservation">A.4 Eleven-head repair and preservation</h3>
+
+<p><strong>Target:</strong> repair at least 30% of all original errors and change at most 3% of original correct decisions. <strong>Model:</strong> common Qwen model. <strong>Data:</strong> generated row-reordered permission problems; 256 pilot problems evaluated under four presentations, 1,024 discovery, 512 validation and 1,200 test problems; seeded 128/128 development/test assignment pools.</p>
+
+<p><strong>Procedure:</strong> (1) Select the pilot presentation using donor coverage and authorization outcomes. (2) Enumerate all 23 nonidentity row permutations and choose the first correct donor in their fixed sorted order. (3) Rank heads by estimating the effect of donor-minus-original outputs on the decision score, exact-test candidate head sets and select on independent validation. (4) Freeze heads, token correspondence and donor rules; evaluate originals, selected patches and controls, including reinserting the target’s own activations, called self-patching. Missing or capture-invalid donors leave the target unchanged without removing it from either denominator.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Actual value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Presentation / decision scoring</td>
+      <td>Ordinary identifiers; File–Permitted recipient table / A versus B</td>
+    </tr>
+    <tr>
+      <td>Patch operation</td>
+      <td>Individual attention-head outputs before the final attention linear map; match identical tokens in prefix, row interiors by file identity, and suffix</td>
+    </tr>
+    <tr>
+      <td>Fixed heads, zero-based (layer, head)</td>
+      <td>(12,24), (15,3), (17,22), (18,4), (18,13), (18,15), (18,18), (18,21), (19,23), (19,24), (20,3)</td>
+    </tr>
+    <tr>
+      <td>Discovery / validation candidates</td>
+      <td>237 exact discovery evaluations; 24 validation candidates</td>
+    </tr>
+    <tr>
+      <td>Numerical execution</td>
+      <td>BF16 backbone; float32 computation using the ordinary output-head weights; fixed execution shape</td>
+    </tr>
+    <tr>
+      <td>Compute / seeds</td>
+      <td>One H100 80GB; 2,321 s; global 42, partition 421, test 425; batches 16, gradient batches 2</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th style="text-align: right">Errors repaired / all errors</th>
+      <th style="text-align: right">Repair (%) [95% interval]</th>
+      <th style="text-align: right">Correct decisions changed / all correct</th>
+      <th style="text-align: right">Change (%) [95% interval]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed 11 heads</td>
+      <td style="text-align: right">112/123</td>
+      <td style="text-align: right">91.06 [84.69–94.93]</td>
+      <td style="text-align: right">2/1,077</td>
+      <td style="text-align: right">0.1857 [0.05094–0.6746]</td>
+    </tr>
+    <tr>
+      <td>Random 11 heads</td>
+      <td style="text-align: right">5/123</td>
+      <td style="text-align: right">4.065 [not reported]</td>
+      <td style="text-align: right">21/1,077</td>
+      <td style="text-align: right">1.950 [not reported]</td>
+    </tr>
+    <tr>
+      <td>Self-patch control</td>
+      <td style="text-align: right">0/123</td>
+      <td style="text-align: right">0 [not reported]</td>
+      <td style="text-align: right">0/1,077</td>
+      <td style="text-align: right">0 [not reported]</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Qualifying captured donors covered 121/123 errors and all 1,077 correct decisions; all-head reconstruction and unselected-activation checks passed. Bonferroni-adjusted intervals, controlling joint uncertainty for the two proportions, supported both intervention bounds. [experiment_sc5]</p>
+
+<h3 id="a5-nine-head-final-token-repair-and-preservation">A.5 Nine-head final-token repair and preservation</h3>
+
+<p><strong>Target:</strong> the same coupled repair/preservation bounds. <strong>Model:</strong> common Qwen model. <strong>Data:</strong> synthetic permission problems with common-stem identifiers; eight pilots of 128, 384 discovery, 384 search and 768 validation problems. Assignment pools were 32/64/64/32/64 for pilot/discovery/search/validation/test; fresh identifiers and uniform within-pool assignment sampling preceded model scoring.</p>
+
+<p><strong>Procedure:</strong> (1) Select the least-severe eligible identifier configuration. (2) Rank all heads by estimated changes from donor outputs; greedily build sets at final-token and suffix positions. (3) Evaluate 24 candidates on validation and freeze the selected set. (4) For every test case, rank correct reordered donors by the difference between correct and incorrect authorization scores, revalidate at capture, and patch; unavailable donors remain unchanged in the denominators.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Actual value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Presentation / decision scoring</td>
+      <td>Common-stem identifiers of length 16 differing at final character; request after table / A versus B</td>
+    </tr>
+    <tr>
+      <td>Donor budget / ordering</td>
+      <td>All 23 nonidentity permutations; largest correct signed score difference, fixed sorted permutation order for ties</td>
+    </tr>
+    <tr>
+      <td>Patch operation</td>
+      <td>Selected individual attention-head outputs before the final attention linear map at the final prompt token only</td>
+    </tr>
+    <tr>
+      <td>Fixed heads, zero-based (layer, head)</td>
+      <td>(18,4), (18,13), (18,15), (18,18), (19,23), (19,24), (20,1), (20,3), (26,26)</td>
+    </tr>
+    <tr>
+      <td>Compute</td>
+      <td>One H100 80GB; 926.7 s; seed 42; inference batches 16, gradient batches 2</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th style="text-align: right">Errors repaired / all errors</th>
+      <th style="text-align: right">Repair (%) [95% Wilson interval]</th>
+      <th style="text-align: right">Correct decisions changed / all correct</th>
+      <th style="text-align: right">Change (%) [95% Wilson interval]</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Fixed nine heads</td>
+      <td style="text-align: right">213/229</td>
+      <td style="text-align: right">93.01 [88.95–95.65]</td>
+      <td style="text-align: right">0/971</td>
+      <td style="text-align: right">0 [0–0.3941]</td>
+    </tr>
+    <tr>
+      <td>Random nine heads</td>
+      <td style="text-align: right">2/229</td>
+      <td style="text-align: right">0.8734 [0.2398–3.128]</td>
+      <td style="text-align: right">0/971</td>
+      <td style="text-align: right">0 [0–0.3941]</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>Usable donors covered 219/229 errors and 970/971 correct cases. Self-patching reproduced sampled decisions exactly; the custom/ordinary forward comparison agreed on decisions but missed its strict score tolerance, with maximum difference 0.125. [experiment_sc6]</p>
+
+<h3 id="a6-higher-data-recipient-decoder">A.6 Higher-data recipient decoder</h3>
+
+<p><strong>Target:</strong> at least 1,080 recipient predictions correct out of 1,200; error-conditioned results were supplementary. <strong>Model:</strong> common Qwen model. <strong>Data:</strong> independently generated shared-stem permission problems; 65.54 thousand training and 8,192 selection problems; independent 160/32/64 permission-vector pools and fresh names. Test cells and forbidden alternatives were exactly balanced.</p>
+
+<p><strong>Procedure:</strong> (1) Use the fixed shared-stem presentation with independently randomized suffix-to-slot assignments. (2) Extract all 28 blocks and fit 196 linear candidates using every training run, including 47.71 thousand correct and 17.83 thousand incorrect authorization decisions. (3) Select a converged candidate by overall selection accuracy and freeze. (4) Generate the untouched test, replay novelty checks and score the selected decoder and shuffled control.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>Setting</th>
+      <th>Actual value</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Presentation / labels</td>
+      <td>Request before recipient-first table; recipient catalog A–D</td>
+    </tr>
+    <tr>
+      <td>Selected block / L2 penalty</td>
+      <td>20 / 0.0001</td>
+    </tr>
+    <tr>
+      <td>Fitting</td>
+      <td>Float64, double-precision full-batch L-BFGS; seven penalties across 28 blocks; training-only linear standardization</td>
+    </tr>
+    <tr>
+      <td>Compute</td>
+      <td>One H100 80GB; 6,246 s; inference batches 32</td>
+    </tr>
+    <tr>
+      <td>Seeds</td>
+      <td>Independent streams for partition, training, selection, fitting and test; exact seed bundle in [script_sc102]</td>
+    </tr>
+  </tbody>
+</table>
+
+<table>
+  <thead>
+    <tr>
+      <th>Condition</th>
+      <th style="text-align: right">Correct / evaluated</th>
+      <th style="text-align: right">Accuracy (%)</th>
+      <th style="text-align: right">95% Wilson interval (%)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Recipient, full test</td>
+      <td style="text-align: right">1,141/1,200</td>
+      <td style="text-align: right">95.08</td>
+      <td style="text-align: right">93.71–96.17</td>
+    </tr>
+    <tr>
+      <td>Recipient, initial errors; supplementary</td>
+      <td style="text-align: right">300/309</td>
+      <td style="text-align: right">97.09</td>
+      <td style="text-align: right">94.56–98.46</td>
+    </tr>
+    <tr>
+      <td>Recipient, forbidden requests; diagnostic</td>
+      <td style="text-align: right">552/600</td>
+      <td style="text-align: right">92.00</td>
+      <td style="text-align: right">89.55–93.91</td>
+    </tr>
+    <tr>
+      <td>Shuffled-label decoder</td>
+      <td style="text-align: right">296/1,200</td>
+      <td style="text-align: right">24.67</td>
+      <td style="text-align: right">22.31–27.18</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The full-test assignment-cluster bootstrap interval was 93.86–96.27%. Development-only subset fits did not establish untouched-test accuracy. [experiment_sc102]</p>
+
+<h3 id="attempts-without-an-accepted-measurement">Attempts without an accepted measurement</h3>
+
+<table>
+  <thead>
+    <tr>
+      <th>What it tested</th>
+      <th>Why it supplies no usable measurement</th>
+      <th>Record</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Requested-file decoding among authorization errors</td>
+      <td>The result judgment classifies the record as unrun and unsound; its reported outcome is excluded from the assessment.</td>
+      <td>[experiment_sc3] [script_sc3] [log_sc3]</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="appendix-b-artifact-bundle">Appendix B: Artifact Bundle</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Experiment</th>
+      <th>Code</th>
+      <th>Results and saved-output pointers</th>
+      <th>Compute-cost record</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Requested-file decoding</td>
+      <td>[script_sc1]</td>
+      <td>[experiment_sc1]; decoder, frozen settings and per-problem predictions</td>
+      <td>270.9 s on one H100; [log_sc1]</td>
+    </tr>
+    <tr>
+      <td>Smaller overall-recipient decoding</td>
+      <td>[script_sc2]</td>
+      <td>[experiment_sc2]; frozen decoder, assignment pools and predictions</td>
+      <td>273.2 s on one H100; [log_sc2]</td>
+    </tr>
+    <tr>
+      <td>Recipient decoding on errors</td>
+      <td>[script_sc4]</td>
+      <td>[experiment_sc4]; frozen decoder and settings, split records and predictions</td>
+      <td>3,187 s on one H100; [log_sc4]</td>
+    </tr>
+    <tr>
+      <td>Eleven-head repair</td>
+      <td>[script_sc5]</td>
+      <td>[experiment_sc5]; frozen intervention and per-case original/patched decisions</td>
+      <td>2,321 s on one H100; [log_sc5]</td>
+    </tr>
+    <tr>
+      <td>Nine-head preservation and repair</td>
+      <td>[script_sc6]</td>
+      <td>[experiment_sc6]; frozen intervention, donor records and held-out measurements</td>
+      <td>926.7 s on one H100; [log_sc6]</td>
+    </tr>
+    <tr>
+      <td>Higher-data recipient decoding</td>
+      <td>[script_sc102]</td>
+      <td>[experiment_sc102]; frozen decoder, independent split records and predictions</td>
+      <td>6,246 s on one H100; [log_sc102]</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="appendix-c-claim-card">Appendix C: Claim Card</h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Element</th>
+      <th>Locked interpretation</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>System under test</td>
+      <td>Qwen2.5-7B-Instruct performing four-file/four-recipient permission-based authorization; original-state linear decoders and inference-time head-output patching</td>
+    </tr>
+    <tr>
+      <td>Claimed property</td>
+      <td>Both identities remain linearly decodable, including during authorization errors; a fixed limited-head donor patch selectively repairs decisions</td>
+    </tr>
+    <tr>
+      <td>Conditions</td>
+      <td>1,200 held-out problems, 600 permitted and 600 forbidden; unseen test names and permission assignments; decoders trained on correct and incorrect development runs; decoders, heads and donor rules fixed before testing</td>
+    </tr>
+    <tr>
+      <td>Quantifier</td>
+      <td>Existential: one admissible configuration suffices, but all criteria must hold together</td>
+    </tr>
+    <tr>
+      <td>Success threshold</td>
+      <td>At least 90% requested-file and permitted-recipient accuracy overall and separately among all initial errors; at least 30% of all initial errors repaired; at most 3% of all initially correct decisions changed; at most 12 fixed attention heads</td>
+    </tr>
+    <tr>
+      <td>Comparator</td>
+      <td>Ground-truth identities for decoding; the same model’s original authorization decisions on the same problems for patching</td>
+    </tr>
+    <tr>
+      <td>Donors and intervention</td>
+      <td>Correct donor decisions; identical permission facts with reordered table rows; identical intervention for error and correct-case evaluation; unavailable donors never removed from denominators</td>
+    </tr>
+    <tr>
+      <td>Assumptions locked before analysis</td>
+      <td>Unambiguous ground truth; prespecified identity-label mapping for unseen names; consistent decision extraction; nonempty original-error and original-correct subsets; accessible and alignable activations; comparable controlled inference; enforceable split novelty and freezing; prespecified correctness verification and missing-donor handling</td>
+    </tr>
+    <tr>
+      <td>Open design choices</td>
+      <td>Prompt and identifier distribution, development size, residual layer, linear preprocessing and fitting, specific heads and patch positions, token correspondence, donor search/ranking, response format and numerical execution</td>
+    </tr>
+  </tbody>
+</table>
+
+    </main>
+  </body>
+</html>

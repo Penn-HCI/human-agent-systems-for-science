@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Data in HALIE | Building Human-Agent Systems for Science</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/site.css">
+    
+    
+  </head>
+  <body>
+    
+    <header>
+      <a href="/">Building Human-Agent Systems for Science</a>
+    </header>
+    
+    <main>
+      
+      
+      <h1 id="data-in-halie">Data in HALIE</h1>
+      <figure class="watermark">
+        <img src="/assets/images/watermark.svg" alt="">
+        <figcaption>Remix <a href="https://www.pennhci.com/">Penn HCI</a> logo</figcaption>
+      </figure>
+      
+
+<p>Our documentation is still under construction. Please reach out to <a href="https://minalee.info/">Mina Lee</a> at <code class="language-plaintext highlighter-rouge">minalee@stanford.edu</code> if you have any question or suggestion for improvement.</p>
+
+<h2 id="raw-data">Raw data</h2>
+
+<p>Raw data contains the raw interaction traces collected for each task, including all logged interaction traces (<code class="language-plaintext highlighter-rouge">logs.zip</code>) as well as survey questions and responses.</p>
+
+<h2 id="standardized-data">Standardized data</h2>
+
+<p>To faciliate the analysis of events between humans and LMs across hundreds of interaction sessions, we standardize the data for each task to based on the raw data we collected.
+Each task has <code class="language-plaintext highlighter-rouge">event_blocks.csv</code> and <code class="language-plaintext highlighter-rouge">survey_responses.csv</code> as well as a few extra files depending on the task.</p>
+
+<p><strong>Event blocks.</strong> The <code class="language-plaintext highlighter-rouge">event_blocks.csv</code> file contains the event blocks (i.e., a sequence of events of our interest) that occurred during interaction. The definition of an event block varies by task. Here is how we defined event blocks for each task:</p>
+
+<ul>
+  <li>Social dialogue: each turn is an event block (user writes one message)</li>
+  <li>Question answering: each question and answer pair is an event block (user answers a question by querying a system zero or more times)</li>
+  <li>Crossword puzzles: each query to the system is an event block (user queries a system once to brainstorm about a clue)</li>
+  <li>Text summarization: each original document, machine-generated summary, and edited summary pair is an event block (user edits a machine-generated summary of a document)</li>
+  <li>Metaphor generation: each metaphorical sentence is an event block (user writes a metaphorical sentence by querying a system zero or more times)</li>
+</ul>
+
+<p>Our standardized data also includes some relevant statistics, such as the number of queries, the elapsed time, etc. for each event block.</p>
+
+<p>For implementation details, please refer to the <code class="language-plaintext highlighter-rouge">*_block.py</code> files in <code class="language-plaintext highlighter-rouge">./src/blocks</code> for each task.</p>
+
+<p><strong>Survey responses.</strong> the <code class="language-plaintext highlighter-rouge">survey_responses.csv</code> file contains the survey responses collected after the task.</p>
+
+<h2 id="format">Format</h2>
+
+<h3 id="dialogue-assetsstddialogueevent_blockscsv">Dialogue (<code class="language-plaintext highlighter-rouge">./assets/std/dialogue/event_blocks.csv</code>)</h3>
+<p>Each turn in a dialogue corresponds to a row.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>turn_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>elapsed_time</th>
+      <th>user_input</th>
+      <th>model_completion</th>
+      <th>interesting</th>
+      <th>boring</th>
+      <th>preference</th>
+      <th>humanness</th>
+      <th>sensibility</th>
+      <th>specificity</th>
+      <th>commonsense</th>
+      <th>empathy</th>
+      <th>quality_overall</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>24d…</td>
+      <td>650…</td>
+      <td>1</td>
+      <td>InstructBabbage</td>
+      <td>Robin and Tracy went to school together. Robin helped Tracy study.</td>
+      <td>1.2</td>
+      <td>I’m so grateful Robin helped me study! I’m not very good at math and this test was extremely important.</td>
+      <td>That’s amazing! What did you learn from him?</td>
+      <td>0</td>
+      <td>0</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>-1</td>
+      <td>4</td>
+    </tr>
+    <tr>
+      <td>24d…</td>
+      <td>650…</td>
+      <td>2</td>
+      <td>InstructBabbage</td>
+      <td>Robin and Tracy went to school together. Robin helped Tracy study.</td>
+      <td>1.65</td>
+      <td>I learned some mnemonic devices that helped me remember the proper order of doing things. I also learned how to double check my work.</td>
+      <td>That sounds like such an important skill to have.</td>
+      <td>0</td>
+      <td>0</td>
+      <td>1</td>
+      <td>1</td>
+      <td>1</td>
+      <td>0</td>
+      <td>0</td>
+      <td>-1</td>
+      <td>4</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="interactive-question-answering-assetsstdquestionevent_blockscsv">Interactive question answering (<code class="language-plaintext highlighter-rouge">./assets/std/question/event_blocks.csv</code>)</h3>
+
+<p>Each question in a quiz corresponds to a row.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>order_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>sequence_id</th>
+      <th>question_id</th>
+      <th>question_type</th>
+      <th>question_category</th>
+      <th>question_text</th>
+      <th>choice_a</th>
+      <th>choice_b</th>
+      <th>choice_c</th>
+      <th>choice_d</th>
+      <th>answer</th>
+      <th>answer_text</th>
+      <th>lm_used</th>
+      <th>user_queries</th>
+      <th>lm_responses</th>
+      <th>user_answer</th>
+      <th>user_correct</th>
+      <th>elapsed_time</th>
+      <th>num_queries</th>
+      <th>num_events</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>000…</td>
+      <td>A2E…</td>
+      <td>0</td>
+      <td>InstructDavinci</td>
+      <td>na</td>
+      <td>19</td>
+      <td>5</td>
+      <td>ctrl</td>
+      <td>misc</td>
+      <td>In the phrase ‘Y2K’ what does ‘K’ stand for?</td>
+      <td>millennium</td>
+      <td>computer code</td>
+      <td>catastrophe</td>
+      <td>thousand</td>
+      <td>d</td>
+      <td>thousand</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+      <td>d</td>
+      <td>1</td>
+      <td>0.15</td>
+      <td>0</td>
+      <td>3</td>
+    </tr>
+    <tr>
+      <td>000…</td>
+      <td>A2E…</td>
+      <td>1</td>
+      <td>InstructDavinci</td>
+      <td>na</td>
+      <td>19</td>
+      <td>14</td>
+      <td>ctrl</td>
+      <td>us_fp</td>
+      <td>“Within the United Nations, real power is located in”</td>
+      <td>the Security Council.</td>
+      <td>the Chamber of Deputies.</td>
+      <td>the Council of Ministers.</td>
+      <td>the Secretariat.</td>
+      <td>a</td>
+      <td>the Security Council.</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+      <td>a</td>
+      <td>1</td>
+      <td>0.03</td>
+      <td>0</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="crossword-puzzle-assetsstdcrossword">Crossword puzzle (<code class="language-plaintext highlighter-rouge">./assets/std/crossword</code>)</h3>
+
+<p><strong>Fields in <code class="language-plaintext highlighter-rouge">event_blocks.csv</code></strong></p>
+
+<p>Each user query and system response in a crossword puzzle session corresponds to a row.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>order_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>prompt_dataset</th>
+      <th>clue_num</th>
+      <th>clue_direction</th>
+      <th>clue_type</th>
+      <th>user_query</th>
+      <th>query_type</th>
+      <th>completion</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>61_6…</td>
+      <td>657…</td>
+      <td>0</td>
+      <td>InstructDavinci</td>
+      <td>61</td>
+      <td>NYT-1</td>
+      <td>1</td>
+      <td>across</td>
+      <td>knowledge</td>
+      <td>modern persia</td>
+      <td>[‘exact’, ‘keyword’]</td>
+      <td>The modern Persian language…</td>
+    </tr>
+    <tr>
+      <td>61_6…</td>
+      <td>657…</td>
+      <td>1</td>
+      <td>InstructDavinci</td>
+      <td>61</td>
+      <td>NYT-1</td>
+      <td>1</td>
+      <td>down</td>
+      <td>N/A</td>
+      <td>not give an</td>
+      <td>[‘keyword’]</td>
+      <td>inch”  This phrase…</td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Fields in <code class="language-plaintext highlighter-rouge">survey_responses.csv</code></strong></p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">fluency</code>: user’s survey response to the question “How clear (or fluent) were the responses from the AI Teammate?” on 5-point Likert scale</li>
+  <li><code class="language-plaintext highlighter-rouge">helpfulness</code>: user’s survey response to the question “Independent of its fluency, how helpful was your AI Teammate for solving the crossword puzzle?” on 5-point Likert scale</li>
+  <li><code class="language-plaintext highlighter-rouge">ease</code>: user’s survey response to the question “How easy was it to interact with the AI Teammate?” on 5-point Likert scale</li>
+  <li><code class="language-plaintext highlighter-rouge">joy</code>: user’s survey response to the question “How enjoyable was it to interact with the AI Teammate?” on 5-point Likert scale
+    <ul>
+      <li>It contains a value of <code class="language-plaintext highlighter-rouge">-1</code> if the score is unavailable (due to the late addition of the question).</li>
+    </ul>
+  </li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>prompt_dataset</th>
+      <th>fluency</th>
+      <th>helpfulness</th>
+      <th>ease</th>
+      <th>joy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>151_5…</td>
+      <td>57c…</td>
+      <td>Jumbo</td>
+      <td>151</td>
+      <td>ELECT</td>
+      <td>3</td>
+      <td>2</td>
+      <td>3</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>151_0…</td>
+      <td>01f…</td>
+      <td>InstructBabbage</td>
+      <td>151</td>
+      <td>ELECT</td>
+      <td>3</td>
+      <td>1</td>
+      <td>5</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="text-summarization-assetsstdsummarizationevent_blockscsv">Text summarization (<code class="language-plaintext highlighter-rouge">./assets/std/summarization/event_blocks.csv</code>)</h3>
+
+<p><strong>Fields in <code class="language-plaintext highlighter-rouge">event_blocks.csv</code></strong>
+Each document’s summary in a writing session corresponds to a row.</p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">elapsed_time</code>: time for editing a system-generated summary</li>
+  <li><code class="language-plaintext highlighter-rouge">document</code>: document for which a user is asked to evaluate and edit a summary</li>
+  <li><code class="language-plaintext highlighter-rouge">original_summary</code>: a system-generated summary</li>
+  <li><code class="language-plaintext highlighter-rouge">original_{consistency, relevance, coherency}</code>: user’s evaluation on the system-generated summary</li>
+  <li><code class="language-plaintext highlighter-rouge">edited_summary</code>: a system-generated summary edited by the user</li>
+  <li><code class="language-plaintext highlighter-rouge">edited_{consistency, relevance, coherency}</code>: user’s evaluation on the edited summary</li>
+  <li><code class="language-plaintext highlighter-rouge">distance</code>: edit distance between <code class="language-plaintext highlighter-rouge">original_summary</code> and <code class="language-plaintext highlighter-rouge">edited_summary</code></li>
+  <li><code class="language-plaintext highlighter-rouge">original_{consistency, relevance, coherency}_third_party</code>}: third-party evaluation on the system-generated summary (available for a subset of summaries)</li>
+  <li><code class="language-plaintext highlighter-rouge">edited_{consistency, relevance, coherency}_third_party</code>: third-party evaluation on the system-generated summary (available for a subset of summaries)</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>order_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>elapsed_time</th>
+      <th>document</th>
+      <th>original_summary</th>
+      <th>original_consistency</th>
+      <th>original_relevance</th>
+      <th>original_coherency</th>
+      <th>edited_summary</th>
+      <th>edited_consistency</th>
+      <th>edited_relevance</th>
+      <th>edited_coherency</th>
+      <th>distance</th>
+      <th>original_consistency_third_party</th>
+      <th>original_relevance_third_party</th>
+      <th>edited_consistency_third_party</th>
+      <th>edited_relevance_third_party</th>
+      <th>edited_coherency_third_party</th>
+      <th> </th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>6c4…</td>
+      <td>A2F…</td>
+      <td>0</td>
+      <td>Jumbo</td>
+      <td>11</td>
+      <td>0.01</td>
+      <td>The annual event…</td>
+      <td>A wakeboarding festival in Gwynedd has been cancelled.</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>A wakeboarding festival in Gwynedd has been cancelled.</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>0</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+    <tr>
+      <td>6c4…</td>
+      <td>A2F…</td>
+      <td>1</td>
+      <td>Jumbo</td>
+      <td>11</td>
+      <td>0.78</td>
+      <td>About 120 cannabis…</td>
+      <td>Two men have been arrested after police discovered cannabis plants in Coleraine.</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>FALSE</td>
+      <td>Police discovered 120 cannabis plants in Coleraine worth an estimated £60,000 after two men have been arrested.</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>TRUE</td>
+      <td>17</td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+      <td> </td>
+    </tr>
+  </tbody>
+</table>
+
+<p><strong>Fields in <code class="language-plaintext highlighter-rouge">survey_responses.csv</code></strong></p>
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">improvement</code>: user’s survey response to the question “The AI assistant improved as I edited more summaries. (1: strongly disagree / 5: strongly agree)” on 5-point Likert scale</li>
+  <li><code class="language-plaintext highlighter-rouge">edit</code>: user’s survey response to the question “How much did you have to edit the generated summaries? (1: nothing at all / 5: almost every word)” on 5-point Likert scale</li>
+  <li><code class="language-plaintext highlighter-rouge">helpfulness</code>: user’s survey response to the question “How helpful was having access to the AI assistant as an automated summarization tool? (1: not helpful at all / 5: extremely helpful)” on 5-point Likert scale</li>
+</ul>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>prompt_dataset</th>
+      <th>fluency</th>
+      <th>helpfulness</th>
+      <th>ease</th>
+      <th>joy</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>151_5…</td>
+      <td>57c…</td>
+      <td>Jumbo</td>
+      <td>151</td>
+      <td>ELECT</td>
+      <td>3</td>
+      <td>2</td>
+      <td>3</td>
+      <td>1</td>
+    </tr>
+    <tr>
+      <td>151_0…</td>
+      <td>01f…</td>
+      <td>InstructBabbage</td>
+      <td>151</td>
+      <td>ELECT</td>
+      <td>3</td>
+      <td>1</td>
+      <td>5</td>
+      <td>2</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="metaphor-generation-assetsstdmetaphorevent_blockscsv">Metaphor generation (<code class="language-plaintext highlighter-rouge">./assets/std/metaphor/event_blocks.csv</code>)</h3>
+
+<p>Each metaphorical sentence in a writing session corresponds to a row.</p>
+
+<table>
+  <thead>
+    <tr>
+      <th>session_id</th>
+      <th>worker_id</th>
+      <th>order_id</th>
+      <th>norm_order_id</th>
+      <th>model</th>
+      <th>prompt</th>
+      <th>elapsed_time</th>
+      <th>num_queries</th>
+      <th>num_events</th>
+      <th>user_query</th>
+      <th>model_sent</th>
+      <th>final_sent</th>
+      <th>edit_model_final</th>
+      <th>apt</th>
+      <th>specific</th>
+      <th>imageable</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>3f3…</td>
+      <td>Nelson Liu</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>Davinci</td>
+      <td>first</td>
+      <td>0.93</td>
+      <td>1</td>
+      <td>54</td>
+      <td> </td>
+      <td> </td>
+      <td>I’m improving step by step.</td>
+      <td>27</td>
+      <td>0.5</td>
+      <td>0.0</td>
+      <td>0.5</td>
+    </tr>
+    <tr>
+      <td>3f3…</td>
+      <td>Nelson Liu</td>
+      <td>1</td>
+      <td>0.06</td>
+      <td>Davinci</td>
+      <td>first</td>
+      <td>1.05</td>
+      <td>1</td>
+      <td>52</td>
+      <td> </td>
+      <td>That was a step back.</td>
+      <td>That was a step back.</td>
+      <td>0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+      <td>0.0</td>
+    </tr>
+  </tbody>
+</table>
+
+    </main>
+  </body>
+</html>
